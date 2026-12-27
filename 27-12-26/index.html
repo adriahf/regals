@@ -1,0 +1,4746 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0B0C" />
+  <title>Un Ritual de Sabors</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0B0C'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%23C8A96E' stroke-width='2.2' stroke-dasharray='108 18' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='2.6' fill='%23C8A96E'/%3E%3C/svg%3E" />
+
+  <!-- Tipografies opcionals amb fallback elegant de sistema -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Shippori+Mincho:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================================
+       SISTEMA VISUAL — ESTÈTICA KURO
+       ========================================================================= */
+    :root {
+      --bg-primary: #0B0B0C;
+      --bg-elevated: #141416;
+      --accent-gold: #C8A96E;
+      --accent-gold-soft: rgba(200, 169, 110, 0.25);
+      --accent-gold-faint: rgba(200, 169, 110, 0.11);
+      --text-primary: #F2EFE9;
+      --text-muted: #9A958C;
+      --accent-crimson: #8B2626;
+      --accent-ember: #D96B27;
+
+      --font-serif: "Shippori Mincho", Georgia, "Times New Roman", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --ease-kuro: cubic-bezier(0.22, 1, 0.36, 1);
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --halo-color: rgba(200, 169, 110, 0.085);
+      --halo-scale: 1;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body.allow-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* =========================================================================
+       CAPES AMBIENTALS: TEXTURA WASHI, HALO DE LLUM I CANVAS DE PARTÍCULES
+       ========================================================================= */
+    .ambient-halo {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(
+          circle at 50% 48%,
+          var(--halo-color) 0%,
+          rgba(20, 18, 16, 0.04) 44%,
+          rgba(11, 11, 12, 0) 74%
+        );
+      transform: scale(var(--halo-scale));
+      transition: background 1.2s var(--ease-kuro), transform 1.2s var(--ease-kuro);
+    }
+
+    .washi-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.055;
+      mix-blend-mode: overlay;
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* =========================================================================
+       CROMATGE SUPERIOR: INDICADOR DE PROGRÉS I ÀUDIO
+       ========================================================================= */
+    .top-chrome {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(18px + var(--safe-top)) 20px 12px;
+      pointer-events: none;
+    }
+
+    .progress-rail {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.7s var(--ease-kuro), transform 0.7s var(--ease-kuro);
+    }
+
+    .progress-rail.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .progress-step {
+      width: 24px;
+      height: 2px;
+      border-radius: 2px;
+      background: rgba(242, 239, 233, 0.14);
+      position: relative;
+      overflow: hidden;
+      transition: background 0.6s var(--ease-kuro), width 0.6s var(--ease-kuro);
+    }
+
+    .progress-step::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--accent-gold);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.8s var(--ease-kuro), opacity 0.6s var(--ease-kuro);
+    }
+
+    .progress-step.done::after {
+      transform: scaleX(1);
+      opacity: 0.55;
+    }
+
+    .progress-step.active {
+      width: 34px;
+    }
+
+    .progress-step.active::after {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    .audio-btn {
+      position: fixed;
+      top: calc(10px + var(--safe-top));
+      right: 12px;
+      z-index: 45;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(200, 169, 110, 0.18);
+      background: rgba(11, 11, 12, 0.55);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      opacity: 0.82;
+      transition: border-color 0.35s var(--ease-kuro), opacity 0.35s var(--ease-kuro), transform 0.25s var(--ease-kuro);
+    }
+
+    .audio-btn:hover, .audio-btn:focus-visible {
+      opacity: 1;
+      border-color: rgba(200, 169, 110, 0.5);
+      outline: none;
+    }
+
+    .audio-btn:active {
+      transform: scale(0.94);
+    }
+
+    .audio-btn.muted {
+      color: var(--text-muted);
+      border-color: rgba(154, 149, 140, 0.2);
+    }
+
+    .audio-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    /* =========================================================================
+       CONTENIDOR PRINCIPAL I MÀQUINA D'ESTATS (ESCENES)
+       ========================================================================= */
+    .stage-root {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100dvh;
+    }
+
+    .scene {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(56px + var(--safe-top)) 20px calc(24px + var(--safe-bottom));
+      opacity: 0;
+      transform: translateY(18px);
+      pointer-events: none;
+      visibility: hidden;
+      transition:
+        opacity 0.85s var(--ease-kuro),
+        transform 0.9s var(--ease-kuro),
+        visibility 0s linear 0.85s;
+    }
+
+    .scene.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      visibility: visible;
+      transition:
+        opacity 0.85s var(--ease-kuro),
+        transform 0.9s var(--ease-kuro),
+        visibility 0s linear 0s;
+    }
+
+    .scene.leaving {
+      opacity: 0;
+      transform: translateY(-14px);
+      pointer-events: none;
+    }
+
+    /* Capçaleres comunes dels actes */
+    .act-header {
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      flex-shrink: 0;
+      padding-top: 6px;
+      z-index: 5;
+    }
+
+    .act-eyebrow {
+      font-family: var(--font-sans);
+      font-size: 0.68rem;
+      font-weight: 400;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      opacity: 0.85;
+      margin: 0 0 6px;
+    }
+
+    .act-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 5.4vw, 1.95rem);
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      margin: 0 0 10px;
+      line-height: 1.2;
+    }
+
+    .act-instruction {
+      font-family: var(--font-sans);
+      font-size: clamp(0.84rem, 3.4vw, 0.93rem);
+      font-weight: 300;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin: 0 auto;
+      max-width: 340px;
+      min-height: 2.8em;
+      transition: opacity 0.45s var(--ease-kuro), transform 0.45s var(--ease-kuro);
+    }
+
+    .act-instruction.swapping {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    /* Zona central interactiva */
+    .act-canvas-zone {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    /* Peu d'acte: feedback poètic, títol del plat i botó continuar */
+    .act-footer {
+      width: 100%;
+      max-width: 420px;
+      min-height: 104px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      text-align: center;
+      gap: 12px;
+      padding-bottom: 4px;
+      z-index: 5;
+    }
+
+    .whisper-text {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      letter-spacing: 0.04em;
+      color: var(--accent-gold);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.55s var(--ease-kuro), transform 0.55s var(--ease-kuro);
+      min-height: 1.4em;
+      margin: 0;
+    }
+
+    .whisper-text.visible {
+      opacity: 0.92;
+      transform: translateY(0);
+    }
+
+    .dish-caption {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.8s var(--ease-kuro), transform 0.8s var(--ease-kuro);
+    }
+
+    .dish-caption.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .dish-name {
+      font-family: var(--font-serif);
+      font-size: clamp(1.12rem, 4.2vw, 1.32rem);
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .dish-sub {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 300;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      opacity: 0.85;
+      margin: 0;
+    }
+
+    /* Botons minimalistes Kuro */
+    .btn-kuro {
+      appearance: none;
+      background: rgba(20, 20, 22, 0.65);
+      border: 1px solid rgba(200, 169, 110, 0.55);
+      color: var(--text-primary);
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      letter-spacing: 0.14em;
+      padding: 14px 32px;
+      border-radius: 999px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition:
+        border-color 0.4s var(--ease-kuro),
+        background 0.4s var(--ease-kuro),
+        transform 0.25s var(--ease-kuro),
+        box-shadow 0.4s var(--ease-kuro),
+        opacity 0.6s var(--ease-kuro);
+      box-shadow: 0 0 24px rgba(200, 169, 110, 0.08);
+    }
+
+    .btn-kuro:hover, .btn-kuro:focus-visible {
+      border-color: var(--accent-gold);
+      background: rgba(200, 169, 110, 0.11);
+      box-shadow: 0 0 32px rgba(200, 169, 110, 0.18);
+      outline: none;
+    }
+
+    .btn-kuro:active {
+      transform: scale(0.97);
+    }
+
+    .btn-subtle {
+      appearance: none;
+      background: transparent;
+      border: 1px solid rgba(200, 169, 110, 0.36);
+      color: var(--accent-gold);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 10px 26px;
+      border-radius: 999px;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition:
+        opacity 0.7s var(--ease-kuro),
+        transform 0.7s var(--ease-kuro),
+        border-color 0.35s var(--ease-kuro),
+        background 0.35s var(--ease-kuro);
+    }
+
+    .btn-subtle.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .btn-subtle:hover, .btn-subtle:focus-visible {
+      border-color: var(--accent-gold);
+      background: rgba(200, 169, 110, 0.1);
+      outline: none;
+    }
+
+    .btn-subtle:active {
+      transform: scale(0.96);
+    }
+
+    /* Botó tàctil circular de mantenir premut (Robata / Vi) */
+    .hold-pad {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(200, 169, 110, 0.42);
+      background: rgba(20, 20, 22, 0.72);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: none;
+      transition:
+        transform 0.3s var(--ease-kuro),
+        border-color 0.35s var(--ease-kuro),
+        background 0.35s var(--ease-kuro),
+        box-shadow 0.35s var(--ease-kuro),
+        opacity 0.55s var(--ease-kuro);
+    }
+
+    .hold-pad::before {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 999px;
+      border: 1px solid rgba(200, 169, 110, 0.22);
+      opacity: 0;
+      animation: padBreathe 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .hold-pad .hold-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-gold);
+      box-shadow: 0 0 10px var(--accent-gold);
+      transition: background 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .hold-pad.pressing {
+      transform: scale(0.96);
+      border-color: var(--accent-gold);
+      background: rgba(200, 169, 110, 0.14);
+      box-shadow: 0 0 28px rgba(200, 169, 110, 0.2);
+    }
+
+    .hold-pad.pressing-ember {
+      border-color: rgba(217, 107, 39, 0.78);
+      background: rgba(217, 107, 39, 0.14);
+      box-shadow: 0 0 32px rgba(217, 107, 39, 0.28);
+    }
+
+    .hold-pad.pressing-ember .hold-dot {
+      background: var(--accent-ember);
+      box-shadow: 0 0 14px var(--accent-ember);
+      transform: scale(1.3);
+    }
+
+    .hold-pad.pressing-wine {
+      border-color: rgba(168, 52, 56, 0.8);
+      background: rgba(139, 38, 38, 0.18);
+      box-shadow: 0 0 30px rgba(139, 38, 38, 0.3);
+    }
+
+    .hold-pad.pressing-wine .hold-dot {
+      background: #C44545;
+      box-shadow: 0 0 14px #C44545;
+      transform: scale(1.3);
+    }
+
+    .hold-pad.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      position: absolute;
+    }
+
+    @keyframes padBreathe {
+      0%, 100% { opacity: 0.15; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.04); }
+    }
+
+    /* =========================================================================
+       ESCENA 0 — INTRO
+       ========================================================================= */
+    #scene-intro {
+      justify-content: center;
+      gap: 32px;
+      text-align: center;
+    }
+
+    .intro-emblem-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .intro-glow {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(200, 169, 110, 0.2) 0%, rgba(200, 169, 110, 0.04) 55%, transparent 74%);
+      animation: introBreathe 5.4s ease-in-out infinite;
+    }
+
+    .intro-svg {
+      width: 210px;
+      height: 210px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .intro-enso {
+      stroke-dasharray: 460;
+      stroke-dashoffset: 60;
+      animation: ensoFloat 7s ease-in-out infinite;
+    }
+
+    @keyframes introBreathe {
+      0%, 100% { transform: scale(0.92); opacity: 0.6; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    @keyframes ensoFloat {
+      0%, 100% { opacity: 0.72; transform: rotate(0deg); transform-origin: 105px 105px; }
+      50% { opacity: 1; transform: rotate(4deg); transform-origin: 105px 105px; }
+    }
+
+    .intro-copy {
+      max-width: 310px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .intro-poem {
+      font-family: var(--font-serif);
+      font-size: clamp(1.15rem, 4.6vw, 1.38rem);
+      font-weight: 400;
+      line-height: 1.72;
+      letter-spacing: 0.03em;
+      color: var(--text-primary);
+      margin: 0;
+      text-wrap: balance;
+    }
+
+    .intro-sub {
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 300;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .intro-cta-wrap {
+      margin-top: 8px;
+    }
+
+    /* =========================================================================
+       ESCENA 1 — ACTE I: EL TALL (SASHIMI)
+       ========================================================================= */
+    #cut-zone {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .cut-svg {
+      width: 100%;
+      max-width: 420px;
+      height: auto;
+      max-height: 100%;
+      overflow: visible;
+      flex-shrink: 1;
+    }
+
+    /* Control minimalista del pas del temps (Maduració Jukusei · 0 -> 14 dies) */
+    .aging-control {
+      width: 100%;
+      max-width: 348px;
+      max-height: 0;
+      opacity: 0;
+      margin-top: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition:
+        max-height 0.75s var(--ease-kuro),
+        opacity 0.7s var(--ease-kuro),
+        margin-top 0.75s var(--ease-kuro),
+        transform 0.75s var(--ease-kuro);
+    }
+
+    .aging-control.visible {
+      max-height: 120px;
+      opacity: 1;
+      margin-top: 10px;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .aging-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      padding: 0 14px;
+    }
+
+    .aging-label {
+      font-family: var(--font-sans);
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .aging-day {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      transition: color 0.35s ease, text-shadow 0.35s ease;
+    }
+
+    .aging-day.optimal {
+      color: var(--accent-gold);
+      text-shadow: 0 0 14px rgba(200, 169, 110, 0.35);
+    }
+
+    .aging-track {
+      position: relative;
+      height: 44px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .aging-rail {
+      position: relative;
+      width: 100%;
+      height: 2px;
+      background: rgba(242, 239, 233, 0.14);
+      border-radius: 2px;
+    }
+
+    .aging-sweet-zone {
+      position: absolute;
+      top: -2px;
+      right: 0;
+      width: 22%;
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(200, 169, 110, 0.28);
+      border: 1px solid rgba(200, 169, 110, 0.48);
+      pointer-events: none;
+    }
+
+    .aging-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(139, 38, 38, 0.85), var(--accent-gold));
+      border-radius: 2px;
+      pointer-events: none;
+    }
+
+    .aging-ticks {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .aging-tick {
+      width: 1px;
+      height: 7px;
+      background: rgba(200, 169, 110, 0.26);
+    }
+
+    .aging-tick.major {
+      height: 12px;
+      background: rgba(200, 169, 110, 0.55);
+    }
+
+    .aging-knob {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 22px;
+      height: 22px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--accent-gold);
+      box-shadow: 0 0 14px rgba(200, 169, 110, 0.32);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 0.2s var(--ease-kuro), box-shadow 0.25s ease;
+    }
+
+    .aging-knob::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-primary);
+    }
+
+    .aging-knob.idle {
+      animation: knobNudge 2.4s ease-in-out infinite;
+    }
+
+    .aging-track.dragging .aging-knob {
+      animation: none;
+      transform: translate(-50%, -50%) scale(1.18);
+      box-shadow: 0 0 22px rgba(200, 169, 110, 0.55);
+    }
+
+    @keyframes knobNudge {
+      0%, 100% { box-shadow: 0 0 12px rgba(200, 169, 110, 0.25); }
+      50% { box-shadow: 0 0 22px rgba(200, 169, 110, 0.6); }
+    }
+
+    .aging-scale {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-sans);
+      font-size: 0.64rem;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      opacity: 0.78;
+      margin-top: 2px;
+      padding: 0 14px;
+    }
+
+    .aging-scale .scale-gold {
+      color: var(--accent-gold);
+      opacity: 0.95;
+    }
+
+    .tuna-group, .sashimi-plate-group {
+      transition: opacity 0.9s var(--ease-kuro), transform 0.9s var(--ease-kuro);
+    }
+
+    .tuna-group.faded {
+      opacity: 0;
+      transform: scale(0.96);
+      pointer-events: none;
+    }
+
+    .sashimi-plate-group {
+      opacity: 0;
+      transform: translateY(14px) scale(0.97);
+      pointer-events: none;
+    }
+
+    .sashimi-plate-group.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .cut-label {
+      font-family: var(--font-sans);
+      font-size: 9px;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      fill: var(--text-muted);
+      opacity: 0.72;
+      transition: fill 0.5s ease, opacity 0.5s ease;
+    }
+
+    .cut-label.highlight {
+      fill: var(--accent-gold);
+      opacity: 1;
+    }
+
+    .cut-guide {
+      opacity: 0;
+      transition: opacity 0.6s var(--ease-kuro);
+    }
+
+    .cut-guide.active {
+      opacity: 1;
+    }
+
+    .cut-guide-line {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.8s linear infinite;
+    }
+
+    .cut-beacon {
+      animation: beaconPulse 1.8s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .cut-done-trace {
+      opacity: 0;
+      transition: opacity 0.6s var(--ease-kuro);
+    }
+
+    .cut-done-trace.visible {
+      opacity: 1;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+
+    @keyframes beaconPulse {
+      0%, 100% { transform: scale(0.85); opacity: 0.55; }
+      50% { transform: scale(1.35); opacity: 1; }
+    }
+
+    /* =========================================================================
+       ESCENA 2 — ACTE II: LA BARRA (EL NIGIRI)
+       ========================================================================= */
+    .nigiri-svg {
+      width: 100%;
+      max-width: 390px;
+      height: auto;
+      max-height: 100%;
+      overflow: visible;
+    }
+
+    .nigiri-step-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .micro-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(200, 169, 110, 0.22);
+      transition: background 0.45s var(--ease-kuro), transform 0.45s var(--ease-kuro);
+    }
+
+    .micro-dot.active {
+      background: var(--accent-gold);
+      transform: scale(1.35);
+    }
+
+    .micro-dot.done {
+      background: rgba(200, 169, 110, 0.6);
+    }
+
+    .wagyu-draggable {
+      cursor: grab;
+      transition: opacity 0.6s var(--ease-kuro);
+    }
+
+    .wagyu-draggable.dragging {
+      cursor: grabbing;
+    }
+
+    .wagyu-hint-float {
+      animation: floatUpCue 2.2s ease-in-out infinite;
+    }
+
+    @keyframes floatUpCue {
+      0%, 100% { transform: translateY(3px); opacity: 0.35; }
+      50% { transform: translateY(-6px); opacity: 0.85; }
+    }
+
+    .torch-guide-sweep {
+      animation: torchSweep 2s ease-in-out infinite;
+    }
+
+    @keyframes torchSweep {
+      0% { transform: translateX(-80px); opacity: 0; }
+      20% { opacity: 0.9; }
+      80% { opacity: 0.9; }
+      100% { transform: translateX(80px); opacity: 0; }
+    }
+
+    /* =========================================================================
+       ESCENA 3 — ACTE III: LA ROBATA (EL FOC)
+       ========================================================================= */
+    .robata-svg {
+      width: 100%;
+      max-width: 390px;
+      height: auto;
+      max-height: 100%;
+      overflow: visible;
+    }
+
+    .temp-label {
+      font-family: var(--font-sans);
+      font-size: 9.2px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      fill: var(--accent-gold);
+      opacity: 0.88;
+    }
+
+    /* =========================================================================
+       ESCENA 4 — ACTE IV: EL MARIDATGE (LA COPA)
+       ========================================================================= */
+    .wine-svg {
+      width: 100%;
+      max-width: 390px;
+      height: auto;
+      max-height: 100%;
+      overflow: visible;
+    }
+
+    .glass-sheen {
+      opacity: 0;
+      transform: translateX(-110px);
+    }
+
+    .glass-sheen.flash {
+      animation: crystalSweep 1.3s var(--ease-kuro) forwards;
+    }
+
+    @keyframes crystalSweep {
+      0% { opacity: 0; transform: translateX(-100px); }
+      35% { opacity: 0.72; }
+      100% { opacity: 0; transform: translateX(130px); }
+    }
+
+    /* =========================================================================
+       ESCENA 5 — ACTE V: LA REVELACIÓ (CORTINA NOREN + VAL REGAL)
+       ========================================================================= */
+    #scene-reveal {
+      padding: 0;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #scene-reveal.card-open {
+      overflow-y: auto;
+      justify-content: safe center;
+      padding: calc(58px + var(--safe-top)) 18px calc(28px + var(--safe-bottom));
+    }
+
+    /* Fase A: Cortines Noren */
+    .noren-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      cursor: pointer;
+      background: #09090B;
+      transition: opacity 0.7s var(--ease-kuro), visibility 0s linear 0.7s, background 0.6s var(--ease-kuro);
+    }
+
+    .noren-layer.opening {
+      background: transparent;
+    }
+
+    .noren-layer.opened {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .noren-rod {
+      position: absolute;
+      top: calc(64px + var(--safe-top));
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(180deg, #322B24 0%, #171412 65%, rgba(200, 169, 110, 0.28) 100%);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.8);
+      z-index: 5;
+      transition: opacity 0.8s var(--ease-kuro);
+    }
+
+    .noren-layer.opening .noren-rod {
+      opacity: 0;
+    }
+
+    .noren-panels {
+      position: absolute;
+      top: calc(66px + var(--safe-top));
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .noren-panel {
+      position: relative;
+      width: 50%;
+      height: 100%;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.013) 0px,
+          rgba(255, 255, 255, 0.013) 1px,
+          transparent 1px,
+          transparent 5px
+        ),
+        linear-gradient(180deg, #141417 0%, #0E0E10 52%, #09090B 100%);
+      transition: transform 1.35s var(--ease-kuro);
+      will-change: transform;
+    }
+
+    /* Travetes superiors del noren (chichi) penjant de la barra */
+    .noren-panel::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 14%;
+      right: 14%;
+      height: 12px;
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(200, 169, 110, 0.22) 0px,
+        rgba(200, 169, 110, 0.22) 10px,
+        transparent 10px,
+        transparent 54px
+      );
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .noren-panel.dragging {
+      transition: none;
+    }
+
+    .noren-panel-left {
+      border-right: 1px solid rgba(200, 169, 110, 0.16);
+      box-shadow: inset -18px 0 36px rgba(0, 0, 0, 0.75);
+    }
+
+    .noren-panel-right {
+      border-left: 1px solid rgba(200, 169, 110, 0.16);
+      box-shadow: inset 18px 0 36px rgba(0, 0, 0, 0.75);
+    }
+
+    .noren-layer.opening .noren-panel-left {
+      transform: translateX(-104%);
+    }
+
+    .noren-layer.opening .noren-panel-right {
+      transform: translateX(104%);
+    }
+
+    /* Emblema circular daurat dividit entre les dues cortines */
+    .noren-emblem-half {
+      position: absolute;
+      top: 52%;
+      width: 146px;
+      height: 146px;
+      transform: translateY(-50%);
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .noren-emblem-half.left {
+      right: 0;
+      width: 73px;
+    }
+
+    .noren-emblem-half.right {
+      left: 0;
+      width: 73px;
+    }
+
+    .noren-emblem-half svg {
+      width: 146px;
+      height: 146px;
+      display: block;
+    }
+
+    .noren-emblem-half.right svg {
+      transform: translateX(-73px);
+    }
+
+    /* Text poètic d'espera sobre el noren */
+    .noren-lead {
+      position: absolute;
+      top: calc(116px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 40px);
+      max-width: 390px;
+      z-index: 6;
+      text-align: center;
+      transition: opacity 0.6s var(--ease-kuro), transform 0.6s var(--ease-kuro);
+    }
+
+    .noren-layer.opening .noren-lead {
+      opacity: 0;
+      transform: translate(-50%, -10px);
+    }
+
+    .noren-layer.opening .noren-hint {
+      opacity: 0;
+      transform: translate(-50%, 8px);
+    }
+
+    .noren-lead p {
+      font-family: var(--font-serif);
+      font-size: clamp(1rem, 4.1vw, 1.24rem);
+      line-height: 1.72;
+      letter-spacing: 0.025em;
+      color: var(--text-primary);
+      margin: 0;
+      text-wrap: balance;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.9);
+    }
+
+    .noren-lead .lead-accent {
+      color: var(--accent-gold);
+    }
+
+    .noren-hint {
+      position: absolute;
+      bottom: calc(46px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-sans);
+      font-size: 0.74rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      white-space: nowrap;
+      animation: hintPulse 2.8s ease-in-out infinite;
+      transition: opacity 0.5s var(--ease-kuro);
+    }
+
+    @keyframes hintPulse {
+      0%, 100% { opacity: 0.48; }
+      50% { opacity: 0.96; }
+    }
+
+    /* Fase B: Targeta Regal d'alta gamma */
+    .voucher-stage {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 1.1s var(--ease-kuro) 0.25s, transform 1.15s var(--ease-kuro) 0.25s;
+      position: relative;
+      z-index: 15;
+    }
+
+    .voucher-stage.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .voucher-card {
+      width: 100%;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(200, 169, 110, 0.12) 0%, transparent 56%),
+        linear-gradient(165deg, #17171A 0%, #111113 58%, #0E0E10 100%);
+      border: 1px solid rgba(200, 169, 110, 0.42);
+      border-radius: 6px;
+      padding: 12px;
+      position: relative;
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.78),
+        0 0 42px rgba(200, 169, 110, 0.08),
+        inset 0 1px 0 rgba(200, 169, 110, 0.25);
+    }
+
+    .voucher-inner {
+      border: 1px solid rgba(200, 169, 110, 0.2);
+      border-radius: 3px;
+      padding: 26px 22px 22px;
+      position: relative;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Detalls geomètrics a les cantonades de la targeta */
+    .voucher-corner {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-color: var(--accent-gold);
+      border-style: solid;
+      opacity: 0.72;
+    }
+    .voucher-corner.tl { top: -1px; left: -1px; border-width: 1.5px 0 0 1.5px; }
+    .voucher-corner.tr { top: -1px; right: -1px; border-width: 1.5px 1.5px 0 0; }
+    .voucher-corner.bl { bottom: -1px; left: -1px; border-width: 0 0 1.5px 1.5px; }
+    .voucher-corner.br { bottom: -1px; right: -1px; border-width: 0 1.5px 1.5px 0; }
+
+    .voucher-kicker {
+      font-family: var(--font-sans);
+      font-size: 0.65rem;
+      font-weight: 400;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      opacity: 0.85;
+      margin: 0 0 14px;
+    }
+
+    .voucher-brand {
+      font-family: var(--font-serif);
+      font-size: clamp(1.85rem, 7vw, 2.35rem);
+      font-weight: 500;
+      letter-spacing: 0.26em;
+      text-indent: 0.26em;
+      color: var(--text-primary);
+      margin: 0 0 4px;
+      line-height: 1.1;
+    }
+
+    .voucher-subtitle {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      font-weight: 300;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin: 0;
+    }
+
+    .voucher-divider {
+      width: 100%;
+      max-width: 210px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+      opacity: 0.65;
+    }
+
+    .voucher-divider::before,
+    .voucher-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+    }
+
+    .voucher-diamond {
+      width: 5px;
+      height: 5px;
+      background: var(--accent-gold);
+      transform: rotate(45deg);
+      flex-shrink: 0;
+    }
+
+    .voucher-experience {
+      font-family: var(--font-serif);
+      font-size: clamp(1.06rem, 4.1vw, 1.24rem);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      line-height: 1.44;
+      margin: 0 0 18px;
+      max-width: 280px;
+      text-wrap: balance;
+    }
+
+    .voucher-recipient-block {
+      width: 100%;
+      padding: 15px 14px;
+      border-top: 1px solid rgba(200, 169, 110, 0.14);
+      border-bottom: 1px solid rgba(200, 169, 110, 0.14);
+      margin-bottom: 16px;
+    }
+
+    .voucher-for-label {
+      font-family: var(--font-sans);
+      font-size: 0.62rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 0 0 5px;
+    }
+
+    .voucher-recipient {
+      font-family: var(--font-serif);
+      font-size: clamp(1.18rem, 4.6vw, 1.38rem);
+      font-weight: 400;
+      color: var(--accent-gold);
+      letter-spacing: 0.05em;
+      margin: 0 0 10px;
+    }
+
+    .voucher-dedication {
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: var(--text-primary);
+      opacity: 0.88;
+      margin: 0;
+      font-style: italic;
+    }
+
+    .voucher-sender {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+      margin: 10px 0 0;
+    }
+
+    .voucher-code-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 18px;
+      margin-bottom: 16px;
+      border: 1px dashed rgba(200, 169, 110, 0.35);
+      border-radius: 4px;
+      background: rgba(200, 169, 110, 0.04);
+    }
+
+    .voucher-code-wrap.visible {
+      display: inline-flex;
+    }
+
+    .voucher-code-label {
+      font-size: 0.58rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .voucher-code-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      letter-spacing: 0.18em;
+      color: var(--accent-gold);
+    }
+
+    .voucher-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-sans);
+      font-size: 0.71rem;
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .voucher-link {
+      color: var(--accent-gold);
+      text-decoration: none;
+      letter-spacing: 0.12em;
+      border-bottom: 1px solid rgba(200, 169, 110, 0.35);
+      padding-bottom: 1px;
+      transition: opacity 0.3s ease, border-color 0.3s ease;
+    }
+
+    .voucher-link:hover {
+      opacity: 0.85;
+      border-color: var(--accent-gold);
+    }
+
+    .voucher-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn-action {
+      appearance: none;
+      background: rgba(20, 20, 22, 0.72);
+      border: 1px solid rgba(200, 169, 110, 0.34);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 11px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: border-color 0.35s var(--ease-kuro), background 0.35s var(--ease-kuro), transform 0.2s ease;
+    }
+
+    .btn-action:hover, .btn-action:focus-visible {
+      border-color: var(--accent-gold);
+      background: rgba(200, 169, 110, 0.12);
+      outline: none;
+    }
+
+    .btn-action:active {
+      transform: scale(0.97);
+    }
+
+    .btn-action.secondary {
+      border-color: rgba(154, 149, 140, 0.28);
+      color: var(--text-muted);
+    }
+
+    .btn-action.secondary:hover {
+      color: var(--text-primary);
+      border-color: rgba(200, 169, 110, 0.45);
+    }
+
+    /* Ajustos per a pantalles molt compactes (alçada < 700px) */
+    @media (max-height: 700px) {
+      .scene {
+        padding-top: calc(46px + var(--safe-top));
+        padding-bottom: calc(16px + var(--safe-bottom));
+      }
+      .act-title { margin-bottom: 5px; }
+      .act-instruction { min-height: 2.2em; font-size: 0.82rem; }
+      .act-footer { min-height: 82px; gap: 8px; }
+      .voucher-inner { padding: 18px 16px 16px; }
+      .voucher-divider { margin: 12px 0; }
+      .voucher-recipient-block { padding: 11px 10px; margin-bottom: 12px; }
+    }
+
+    /* =========================================================================
+       ESTILS D'IMPRESSIÓ / DESAR COM A PDF
+       ========================================================================= */
+    @media print {
+      @page {
+        size: auto;
+        margin: 14mm;
+      }
+
+      html, body {
+        height: auto !important;
+        overflow: visible !important;
+        background: #0B0B0C !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .ambient-halo,
+      .washi-overlay,
+      #fx-canvas,
+      .top-chrome,
+      .audio-btn,
+      .noren-layer,
+      .voucher-actions,
+      .scene:not(#scene-reveal) {
+        display: none !important;
+      }
+
+      #scene-reveal {
+        position: static !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+        padding: 0 !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        min-height: 90vh;
+      }
+
+      .voucher-stage {
+        opacity: 1 !important;
+        transform: none !important;
+        max-width: 480px !important;
+        margin: auto;
+      }
+
+      .voucher-card {
+        box-shadow: none !important;
+        border: 1.5px solid #C8A96E !important;
+        background: #121214 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Halo càlid central reactiu a cada acte -->
+  <div class="ambient-halo" id="ambient-halo" aria-hidden="true"></div>
+
+  <!-- Textura subtil de paper washi / pissarra generada per filtre SVG feTurbulence -->
+  <svg class="washi-overlay" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <filter id="washi-noise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="4" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#washi-noise)" />
+  </svg>
+
+  <!-- Canvas únic superposat per a partícules (estela, fum, espurnes, pols daurada) -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Barra superior minimalista de progrés (4 actes jugables) -->
+  <header class="top-chrome" aria-label="Progrés del ritual">
+    <div class="progress-rail" id="progress-rail" role="progressbar" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1">
+      <span class="progress-step" data-step="1"></span>
+      <span class="progress-step" data-step="2"></span>
+      <span class="progress-step" data-step="3"></span>
+      <span class="progress-step" data-step="4"></span>
+    </div>
+  </header>
+
+  <!-- Botó discret d'àudio a la cantonada superior dreta -->
+  <button class="audio-btn" id="audio-toggle" type="button" aria-label="Activar o silenciar el so" title="So">
+    <svg id="audio-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+      <path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6" />
+    </svg>
+    <svg id="audio-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+      <line x1="22" y1="9" x2="16" y2="15" />
+      <line x1="16" y1="9" x2="22" y2="15" />
+    </svg>
+  </button>
+
+  <main class="stage-root">
+
+    <!-- =======================================================================
+         ESTAT 0: INTRO — PRÒLEG
+         ======================================================================= -->
+    <section class="scene active" id="scene-intro" aria-label="Pròleg">
+      <div class="intro-emblem-wrap" aria-hidden="true">
+        <div class="intro-glow"></div>
+        <svg class="intro-svg" viewBox="0 0 210 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="intro-gold-grad" x1="20" y1="20" x2="190" y2="190" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#C8A96E" stop-opacity="0.92" />
+              <stop offset="55%" stop-color="#F2EFE9" stop-opacity="0.45" />
+              <stop offset="100%" stop-color="#C8A96E" stop-opacity="0.18" />
+            </linearGradient>
+          </defs>
+          <!-- Línies verticals japoneses subtils -->
+          <line x1="105" y1="8" x2="105" y2="30" stroke="#C8A96E" stroke-width="0.7" stroke-opacity="0.45" />
+          <line x1="105" y1="180" x2="105" y2="202" stroke="#C8A96E" stroke-width="0.7" stroke-opacity="0.45" />
+          <!-- Cercle exterior fi -->
+          <circle cx="105" cy="105" r="76" stroke="#C8A96E" stroke-width="0.6" stroke-opacity="0.22" />
+          <!-- Arc inspirat en un ensō minimalista -->
+          <circle class="intro-enso" cx="105" cy="105" r="64" stroke="url(#intro-gold-grad)" stroke-width="1.35" stroke-linecap="round" />
+          <!-- Detall geomètric central -->
+          <circle cx="105" cy="105" r="36" stroke="#C8A96E" stroke-width="0.55" stroke-opacity="0.22" stroke-dasharray="2 5" />
+          <line x1="88" y1="105" x2="122" y2="105" stroke="#C8A96E" stroke-width="0.7" stroke-opacity="0.48" />
+          <circle cx="105" cy="105" r="2.2" fill="#C8A96E" fill-opacity="0.85" />
+        </svg>
+      </div>
+
+      <div class="intro-copy">
+        <p class="intro-poem">«T'espera un ritual de sabors.<br />Activa el so i posa't còmode.»</p>
+        <p class="intro-sub">Un viatge pausat en quatre temps</p>
+      </div>
+
+      <div class="intro-cta-wrap">
+        <button class="btn-kuro" id="btn-start" type="button">Començar el ritual</button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         ESTAT 1: ACTE I — EL TALL (SASHIMI)
+         ======================================================================= -->
+    <section class="scene" id="scene-cut" aria-label="Acte I: El Tall">
+      <div class="act-header">
+        <p class="act-eyebrow">Acte I · Sashimi</p>
+        <h1 class="act-title">El Tall</h1>
+        <p class="act-instruction" id="cut-instruction">Llisca suaument al llarg de la línia del llom (Akami)</p>
+        <div class="nigiri-step-dots" aria-hidden="true">
+          <span class="micro-dot active" id="cdot-1"></span>
+          <span class="micro-dot" id="cdot-2"></span>
+          <span class="micro-dot" id="cdot-3"></span>
+        </div>
+      </div>
+
+      <div class="act-canvas-zone" id="cut-zone">
+        <svg class="cut-svg" id="cut-svg" viewBox="0 0 420 272" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="tuna-body-fill" x1="45" y1="80" x2="355" y2="185" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1A191B" stop-opacity="0.85" />
+              <stop offset="55%" stop-color="#141315" stop-opacity="0.65" />
+              <stop offset="100%" stop-color="#0E0E10" stop-opacity="0.35" />
+            </linearGradient>
+            <linearGradient id="akami-glow" x1="120" y1="80" x2="290" y2="132" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8B2626" stop-opacity="0.06" />
+              <stop offset="50%" stop-color="#8B2626" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#8B2626" stop-opacity="0.08" />
+            </linearGradient>
+            <linearGradient id="otoro-glow" x1="126" y1="134" x2="282" y2="184" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#C8A96E" stop-opacity="0.08" />
+              <stop offset="48%" stop-color="#B65B5B" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#C8A96E" stop-opacity="0.06" />
+            </linearGradient>
+            <linearGradient id="plate-ceramic" x1="46" y1="68" x2="374" y2="204" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1D1D20" />
+              <stop offset="50%" stop-color="#131316" />
+              <stop offset="100%" stop-color="#1A191C" />
+            </linearGradient>
+            <linearGradient id="slice-fresh-raw" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#C14345" />
+              <stop offset="55%" stop-color="#9A2A2D" />
+              <stop offset="100%" stop-color="#761C20" />
+            </linearGradient>
+            <linearGradient id="slice-madurada" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6B171D" />
+              <stop offset="55%" stop-color="#4A0E14" />
+              <stop offset="100%" stop-color="#31080C" />
+            </linearGradient>
+            <linearGradient id="slice-otoro" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#DE958F" />
+              <stop offset="55%" stop-color="#C26A67" />
+              <stop offset="100%" stop-color="#9A4546" />
+            </linearGradient>
+            <linearGradient id="slice-akami" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#A83232" />
+              <stop offset="55%" stop-color="#862123" />
+              <stop offset="100%" stop-color="#5E1418" />
+            </linearGradient>
+            <filter id="soft-gold-glow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.2" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- GRUP 1: SILUETA ANATÒMICA DE LA TONYINA -->
+          <g class="tuna-group" id="tuna-group">
+            <!-- Zones de tall il·luminables -->
+            <path id="zone-akami" d="M 118,133 L 116,97 C 148,84 198,76 246,84 C 266,88 278,94 286,98 L 280,132 Q 204,129 118,133 Z" fill="url(#akami-glow)" opacity="0.18" style="transition: opacity 0.7s ease;" />
+            <path id="zone-otoro" d="M 122,134 Q 204,130 284,133 L 278,171 C 238,186 184,191 132,181 C 127,168 125,152 122,134 Z" fill="url(#otoro-glow)" opacity="0.1" style="transition: opacity 0.7s ease;" />
+
+            <!-- Aletes secundàries subtils -->
+            <path d="M 148,84 C 158,66 176,62 196,78" stroke="#C8A96E" stroke-width="0.85" stroke-opacity="0.55" fill="rgba(200,169,110,0.03)" />
+            <path d="M 240,84 C 249,70 258,72 263,90" stroke="#C8A96E" stroke-width="0.8" stroke-opacity="0.5" fill="rgba(200,169,110,0.03)" />
+            <path d="M 244,182 C 253,196 262,193 266,175" stroke="#C8A96E" stroke-width="0.8" stroke-opacity="0.5" fill="rgba(200,169,110,0.03)" />
+            <!-- Pinules caudals minúscules -->
+            <path d="M 275,92 L 280,89 M 290,99 L 295,96 M 305,107 L 310,105 M 320,115 L 325,113" stroke="#C8A96E" stroke-width="0.7" stroke-opacity="0.4" stroke-linecap="round" />
+            <path d="M 277,173 L 282,176 M 292,166 L 297,169 M 307,158 L 312,160 M 322,150 L 327,152" stroke="#C8A96E" stroke-width="0.7" stroke-opacity="0.4" stroke-linecap="round" />
+
+            <!-- Silueta principal de la tonyina (Hon-Maguro) -->
+            <path d="M 38,134
+                     C 52,111 86,91 138,82
+                     C 190,73 250,80 298,103
+                     C 324,115 342,122 354,124
+                     C 364,112 376,90 388,78
+                     C 380,101 372,119 370,134
+                     C 372,149 380,167 388,190
+                     C 376,178 364,156 354,144
+                     C 342,146 324,153 298,165
+                     C 250,188 186,194 130,183
+                     C 84,174 52,156 38,134 Z"
+                  fill="url(#tuna-body-fill)"
+                  stroke="#C8A96E"
+                  stroke-width="1.25"
+                  stroke-linejoin="round" />
+
+            <!-- Detalls anatòmics: brànquia, aleta pectoral, ull i boca -->
+            <path d="M 108,95 C 122,117 122,151 107,173" stroke="#C8A96E" stroke-width="0.85" stroke-opacity="0.6" />
+            <path d="M 118,137 C 142,142 167,152 183,157 C 160,153 139,147 118,144" stroke="#C8A96E" stroke-width="0.75" stroke-opacity="0.52" fill="rgba(200,169,110,0.04)" />
+            <path d="M 39,135 Q 57,139 74,137" stroke="#C8A96E" stroke-width="0.75" stroke-opacity="0.5" />
+            <circle cx="71" cy="123" r="3.4" stroke="#C8A96E" stroke-width="0.85" stroke-opacity="0.75" />
+            <circle cx="71" cy="123" r="1.1" fill="#C8A96E" fill-opacity="0.85" />
+
+            <!-- Divisions anatòmiques tradicionals (traços molt subtils) -->
+            <path d="M 117,133 Q 214,129 351,134" stroke="#C8A96E" stroke-width="0.65" stroke-opacity="0.32" stroke-dasharray="2 3" />
+            <path d="M 72,107 Q 90,111 110,102" stroke="#C8A96E" stroke-width="0.55" stroke-opacity="0.28" />
+            <path d="M 76,143 Q 89,153 101,142" stroke="#C8A96E" stroke-width="0.55" stroke-opacity="0.28" />
+            <path d="M 114,145 C 129,153 134,169 127,182" stroke="#C8A96E" stroke-width="0.55" stroke-opacity="0.28" />
+            <path d="M 193,78 Q 195,105 193,131" stroke="#C8A96E" stroke-width="0.55" stroke-opacity="0.28" />
+            <path d="M 281,96 Q 279,114 277,132" stroke="#C8A96E" stroke-width="0.55" stroke-opacity="0.28" />
+            <path d="M 216,131 Q 218,160 214,185" stroke="#C8A96E" stroke-width="0.55" stroke-opacity="0.28" />
+            <path d="M 283,133 Q 281,153 277,171" stroke="#C8A96E" stroke-width="0.55" stroke-opacity="0.28" />
+
+            <!-- Etiquetes anatòmiques tradicionals (7 talls amb línies guia fines) -->
+            <!-- Fila superior: Noten, Sekami, Senaka -->
+            <g class="tuna-labels">
+              <line x1="86" y1="38" x2="90" y2="100" stroke="#C8A96E" stroke-width="0.5" stroke-opacity="0.32" />
+              <circle cx="90" cy="100" r="1.4" fill="#C8A96E" fill-opacity="0.55" />
+              <text class="cut-label" id="lbl-noten" x="86" y="31" text-anchor="middle">Noten</text>
+
+              <line x1="164" y1="30" x2="164" y2="95" stroke="#C8A96E" stroke-width="0.5" stroke-opacity="0.32" />
+              <circle cx="164" cy="95" r="1.4" fill="#C8A96E" fill-opacity="0.55" />
+              <text class="cut-label" id="lbl-sekami" x="164" y="23" text-anchor="middle">Sekami</text>
+
+              <line x1="244" y1="38" x2="241" y2="103" stroke="#C8A96E" stroke-width="0.5" stroke-opacity="0.32" />
+              <circle cx="241" cy="103" r="1.4" fill="#C8A96E" fill-opacity="0.55" />
+              <text class="cut-label" id="lbl-senaka" x="244" y="31" text-anchor="middle">Senaka</text>
+
+              <!-- Fila inferior: Hoho Niku, Kama Toro, Haranaka, Harashimo -->
+              <line x1="60" y1="226" x2="86" y2="152" stroke="#C8A96E" stroke-width="0.5" stroke-opacity="0.32" />
+              <circle cx="86" cy="152" r="1.4" fill="#C8A96E" fill-opacity="0.55" />
+              <text class="cut-label" id="lbl-hoho" x="58" y="239" text-anchor="middle">Hoho Niku</text>
+
+              <line x1="132" y1="244" x2="125" y2="166" stroke="#C8A96E" stroke-width="0.5" stroke-opacity="0.32" />
+              <circle cx="125" cy="166" r="1.4" fill="#C8A96E" fill-opacity="0.55" />
+              <text class="cut-label" id="lbl-kama" x="132" y="257" text-anchor="middle">Kama Toro</text>
+
+              <line x1="205" y1="244" x2="180" y2="164" stroke="#C8A96E" stroke-width="0.5" stroke-opacity="0.32" />
+              <circle cx="180" cy="164" r="1.4" fill="#C8A96E" fill-opacity="0.55" />
+              <text class="cut-label" id="lbl-haranaka" x="205" y="257" text-anchor="middle">Haranaka</text>
+
+              <line x1="280" y1="226" x2="253" y2="161" stroke="#C8A96E" stroke-width="0.5" stroke-opacity="0.32" />
+              <circle cx="253" cy="161" r="1.4" fill="#C8A96E" fill-opacity="0.55" />
+              <text class="cut-label" id="lbl-harashimo" x="280" y="239" text-anchor="middle">Harashimo</text>
+            </g>
+
+            <!-- LÍNIA GUIA 1: LLOM (AKAMI) -->
+            <g class="cut-guide active" id="cut-guide-1">
+              <path d="M 124,108 Q 204,97 284,113" stroke="#C8A96E" stroke-width="6" stroke-opacity="0.09" stroke-linecap="round" />
+              <path class="cut-guide-line" d="M 124,108 Q 204,97 284,113" stroke="#F2EFE9" stroke-width="1.5" stroke-linecap="round" filter="url(#soft-gold-glow)" />
+              <circle class="cut-beacon" cx="124" cy="108" r="5" fill="#C8A96E" fill-opacity="0.35" stroke="#F2EFE9" stroke-width="1.2" />
+              <circle cx="284" cy="113" r="3" fill="none" stroke="#C8A96E" stroke-width="1" stroke-opacity="0.7" />
+              <!-- Petita fletxa de direcció -->
+              <path d="M 277,108 L 284,113 L 276,116" stroke="#C8A96E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.75" />
+            </g>
+            <path class="cut-done-trace" id="cut-done-1" d="M 124,108 Q 204,97 284,113" stroke="#C8A96E" stroke-width="1.4" stroke-linecap="round" filter="url(#soft-gold-glow)" />
+
+            <!-- LÍNIA GUIA 2: VENTRESCA (OTORO) -->
+            <g class="cut-guide" id="cut-guide-2">
+              <path d="M 130,158 Q 204,169 278,153" stroke="#C8A96E" stroke-width="6" stroke-opacity="0.09" stroke-linecap="round" />
+              <path class="cut-guide-line" d="M 130,158 Q 204,169 278,153" stroke="#F2EFE9" stroke-width="1.5" stroke-linecap="round" filter="url(#soft-gold-glow)" />
+              <circle class="cut-beacon" cx="130" cy="158" r="5" fill="#C8A96E" fill-opacity="0.35" stroke="#F2EFE9" stroke-width="1.2" />
+              <circle cx="278" cy="153" r="3" fill="none" stroke="#C8A96E" stroke-width="1" stroke-opacity="0.7" />
+              <path d="M 271,149 L 278,153 L 272,158" stroke="#C8A96E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity="0.75" />
+            </g>
+            <path class="cut-done-trace" id="cut-done-2" d="M 130,158 Q 204,169 278,153" stroke="#C8A96E" stroke-width="1.4" stroke-linecap="round" filter="url(#soft-gold-glow)" />
+          </g>
+
+          <!-- GRUP 2: PLAT DE CERÀMICA NEGRA AMB LA TRILOGIA DE TONYINA -->
+          <g class="sashimi-plate-group" id="sashimi-plate-group">
+            <!-- Ombra subtil del plat -->
+            <rect x="46" y="76" width="328" height="126" rx="10" fill="#000000" fill-opacity="0.58" />
+            <!-- Plat rectangular de ceràmica negra artesanal -->
+            <rect x="42" y="68" width="336" height="126" rx="8" fill="url(#plate-ceramic)" stroke="#C8A96E" stroke-width="0.9" stroke-opacity="0.4" />
+            <rect x="52" y="77" width="316" height="108" rx="4" fill="none" stroke="#F2EFE9" stroke-width="0.45" stroke-opacity="0.1" />
+
+            <!-- Detall subtil de fulla de shiso i muntet de wasabi (floreix amb el repòs) -->
+            <g id="plate-garnish" transform="translate(338, 158)" opacity="0.28" style="transition: opacity 0.4s ease;">
+              <path d="M -11,8 C -8,-3 0,-11 10,-12 C 13,-3 10,8 0,12 C -5,13 -9,11 -11,8 Z"
+                    fill="rgba(86, 118, 78, 0.22)" stroke="#88A47C" stroke-width="0.65" stroke-opacity="0.58" />
+              <path d="M -8,7 Q 1,-1 8,-9 M -2,2 L -3,-4 M 2,-2 L 6,-1"
+                    stroke="#88A47C" stroke-width="0.45" stroke-opacity="0.48" stroke-linecap="round" />
+              <path d="M 5,8 C 6,3 11,3 13,6 C 14,9 11,11 7,11 C 5,11 4,10 5,8 Z"
+                    fill="#7D9863" fill-opacity="0.72" stroke="#A1BA87" stroke-width="0.45" stroke-opacity="0.5" />
+            </g>
+
+            <!-- LÀMINA 1: MADURADA (evoluciona de tall fresc a rubí fosc d'umami en 14 dies) -->
+            <g transform="translate(124, 131) rotate(-14)">
+              <rect x="-22" y="-36" width="44" height="72" rx="7" fill="#000" fill-opacity="0.45" transform="translate(3, 5)" />
+              <path d="M -18,-35 C -6,-39 11,-38 19,-31 C 24,-14 23,14 18,32 C 8,38 -10,37 -19,31 C -24,12 -23,-14 -18,-35 Z"
+                    fill="url(#slice-fresh-raw)" stroke="#C85B5E" stroke-width="0.65" stroke-opacity="0.48" />
+              <g id="slice-madurada-aged" opacity="0">
+                <path d="M -18,-35 C -6,-39 11,-38 19,-31 C 24,-14 23,14 18,32 C 8,38 -10,37 -19,31 C -24,12 -23,-14 -18,-35 Z"
+                      fill="url(#slice-madurada)" stroke="#B8494C" stroke-width="0.7" stroke-opacity="0.62" />
+                <path d="M -11,-26 C -8,-6 -8,10 -11,24" stroke="#F7EFE4" stroke-width="1.6" stroke-opacity="0.34" stroke-linecap="round" />
+                <path d="M -4,-28 C -2,-10 -2,12 -4,25 M 5,-27 C 7,-8 7,10 5,24" stroke="#C8A96E" stroke-width="0.55" stroke-opacity="0.28" />
+              </g>
+            </g>
+
+            <!-- LÀMINA 2: OTORO (el greix infiltrat sashi s'atempera i brilla) -->
+            <g transform="translate(206, 131) rotate(-14)">
+              <rect x="-23" y="-37" width="46" height="74" rx="7" fill="#000" fill-opacity="0.45" transform="translate(3, 5)" />
+              <path d="M -19,-36 C -6,-40 12,-39 20,-32 C 25,-14 24,15 19,33 C 9,39 -11,38 -20,32 C -25,13 -24,-14 -19,-36 Z"
+                    fill="url(#slice-otoro)" stroke="#F4D3CE" stroke-width="0.7" stroke-opacity="0.52" />
+              <!-- Vetes delicades d'Otoro que s'il·luminen en atemperar-se -->
+              <g id="slice-otoro-sheen" opacity="0.28">
+                <path d="M -17,-20 C -5,-23 8,-19 20,-24 M -19,-8 C -6,-11 9,-6 21,-12 M -19,5 C -5,2 10,7 21,1 M -18,18 C -5,15 8,20 19,14"
+                      stroke="#FFF6F3" stroke-width="1.05" stroke-opacity="0.72" stroke-linecap="round" />
+                <path d="M -10,-28 C -7,-8 -7,10 -10,25" stroke="#FFFFFF" stroke-width="1.8" stroke-opacity="0.4" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <!-- LÀMINA 3: AKAMI (es relaxa i adopta brillantor sedosa) -->
+            <g transform="translate(286, 131) rotate(-14)">
+              <rect x="-21" y="-35" width="42" height="70" rx="7" fill="#000" fill-opacity="0.45" transform="translate(3, 5)" />
+              <path d="M -17,-34 C -5,-38 10,-37 18,-30 C 23,-13 22,13 17,31 C 7,37 -9,36 -18,30 C -23,11 -22,-13 -17,-34 Z"
+                    fill="url(#slice-akami)" stroke="#D45757" stroke-width="0.65" stroke-opacity="0.52" />
+              <g id="slice-akami-sheen" opacity="0.22">
+                <path d="M -10,-25 C -7,-7 -7,9 -10,23" stroke="#F7EFE4" stroke-width="1.65" stroke-opacity="0.38" stroke-linecap="round" />
+                <path d="M 1,-26 C 3,-8 3,9 1,23" stroke="#F2B8B8" stroke-width="0.65" stroke-opacity="0.3" />
+              </g>
+            </g>
+
+            <!-- Micro-etiquetes sota el plat -->
+            <text x="124" y="218" text-anchor="middle" class="cut-label highlight" style="font-size: 9.2px;">Madurada</text>
+            <text x="206" y="218" text-anchor="middle" class="cut-label highlight" style="font-size: 9.2px;">Otoro</text>
+            <text x="286" y="218" text-anchor="middle" class="cut-label highlight" style="font-size: 9.2px;">Akami</text>
+          </g>
+        </svg>
+
+        <!-- PAS 3 DE L'ACTE I: EL PAS DEL TEMPS (MADURACIÓ EN FRED · JUKUSEI) -->
+        <div class="aging-control" id="aging-control" aria-label="Control de maduració en fred">
+          <div class="aging-meta">
+            <span class="aging-label">Maduració · Jukusei</span>
+            <span class="aging-day" id="aging-day-readout">Dia 0</span>
+          </div>
+          <div class="aging-track" id="aging-track" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="14" aria-valuenow="0" aria-label="Dies de maduració">
+            <div class="aging-rail">
+              <div class="aging-sweet-zone"></div>
+              <div class="aging-fill" id="aging-fill"></div>
+              <div class="aging-ticks" aria-hidden="true">
+                <span class="aging-tick major"></span>
+                <span class="aging-tick"></span>
+                <span class="aging-tick"></span>
+                <span class="aging-tick"></span>
+                <span class="aging-tick"></span>
+                <span class="aging-tick"></span>
+                <span class="aging-tick"></span>
+                <span class="aging-tick major"></span>
+                <span class="aging-tick"></span>
+                <span class="aging-tick"></span>
+                <span class="aging-tick"></span>
+                <span class="aging-tick"></span>
+                <span class="aging-tick"></span>
+                <span class="aging-tick"></span>
+                <span class="aging-tick major"></span>
+              </div>
+              <div class="aging-knob idle" id="aging-knob"></div>
+            </div>
+          </div>
+          <div class="aging-scale">
+            <span>Tall fresc</span>
+            <span>7 dies</span>
+            <span class="scale-gold">14 dies · Umami</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="act-footer">
+        <p class="whisper-text" id="cut-whisper"></p>
+        <div class="dish-caption" id="cut-caption">
+          <h2 class="dish-name">Trilogia de Tonyina</h2>
+          <p class="dish-sub">Madurada · Otoro · Akami</p>
+        </div>
+        <button class="btn-subtle" id="btn-next-cut" type="button">Continuar</button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         ESTAT 2: ACTE II — LA BARRA (EL NIGIRI)
+         ======================================================================= -->
+    <section class="scene" id="scene-nigiri" aria-label="Acte II: La Barra">
+      <div class="act-header">
+        <p class="act-eyebrow">Acte II · La Barra</p>
+        <h1 class="act-title">El Nigiri</h1>
+        <p class="act-instruction" id="nigiri-instruction">Mantén premut per moldejar el shari i deixa anar dins la franja</p>
+        <div class="nigiri-step-dots" aria-hidden="true">
+          <span class="micro-dot active" id="ndot-1"></span>
+          <span class="micro-dot" id="ndot-2"></span>
+          <span class="micro-dot" id="ndot-3"></span>
+        </div>
+      </div>
+
+      <div class="act-canvas-zone" id="nigiri-zone">
+        <svg class="nigiri-svg" id="nigiri-svg" viewBox="0 0 380 410" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="hinoki-wood" x1="0" y1="0" x2="380" y2="410" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#191613" />
+              <stop offset="50%" stop-color="#13110F" />
+              <stop offset="100%" stop-color="#100E0D" />
+            </linearGradient>
+            <linearGradient id="geta-slate" x1="66" y1="92" x2="314" y2="238" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1D1D20" />
+              <stop offset="100%" stop-color="#121215" />
+            </linearGradient>
+            <radialGradient id="shari-grad" cx="45%" cy="38%" r="60%">
+              <stop offset="0%" stop-color="#FAF7F1" />
+              <stop offset="65%" stop-color="#EAE3D6" />
+              <stop offset="100%" stop-color="#CFC6B7" />
+            </radialGradient>
+            <linearGradient id="wagyu-raw" x1="-70" y1="-28" x2="70" y2="30" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#9A3636" />
+              <stop offset="48%" stop-color="#7A2225" />
+              <stop offset="100%" stop-color="#5B161A" />
+            </linearGradient>
+            <linearGradient id="wagyu-seared" x1="-70" y1="-28" x2="72" y2="32" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#B97635" stop-opacity="0.72" />
+              <stop offset="45%" stop-color="#6E3B18" stop-opacity="0.78" />
+              <stop offset="78%" stop-color="#3E1E0D" stop-opacity="0.75" />
+              <stop offset="100%" stop-color="#A8692C" stop-opacity="0.6" />
+            </linearGradient>
+            <clipPath id="wagyu-sear-clip">
+              <rect id="wagyu-sear-rect" x="-90" y="-50" width="0" height="100" />
+            </clipPath>
+          </defs>
+
+          <!-- Vista zenital de la barra de fusta hinoki fosca -->
+          <rect x="14" y="14" width="352" height="382" rx="14" fill="url(#hinoki-wood)" stroke="#C8A96E" stroke-width="0.75" stroke-opacity="0.22" />
+          <!-- Vetes suaus de la fusta hinoki -->
+          <g stroke="#C8A96E" stroke-opacity="0.055" stroke-width="0.8">
+            <path d="M 24,52 Q 190,46 356,54" />
+            <path d="M 24,96 Q 190,103 356,93" />
+            <path d="M 24,148 Q 190,141 356,152" />
+            <path d="M 24,205 Q 190,213 356,202" />
+            <path d="M 24,264 Q 190,257 356,268" />
+            <path d="M 24,322 Q 190,329 356,319" />
+            <path d="M 24,366 Q 190,360 356,369" />
+          </g>
+
+          <!-- Geta / plat fosc de pissarra centrat a (190, 166) -->
+          <rect x="74" y="96" width="232" height="140" rx="9" fill="#000" fill-opacity="0.48" transform="translate(0, 6)" />
+          <rect x="74" y="96" width="232" height="140" rx="9" fill="url(#geta-slate)" stroke="#C8A96E" stroke-width="0.85" stroke-opacity="0.34" />
+          <rect x="83" y="105" width="214" height="122" rx="5" fill="none" stroke="#F2EFE9" stroke-width="0.4" stroke-opacity="0.09" />
+
+          <!-- Halo subtil magnètic quan el Wagyu s'acosta al shari -->
+          <ellipse id="shari-magnet-halo" cx="190" cy="166" rx="76" ry="42" fill="none" stroke="#C8A96E" stroke-width="1.2" stroke-dasharray="4 5" opacity="0" style="transition: opacity 0.35s ease;" />
+
+          <!-- MUNTET D'ARRÒS (SHARI) -->
+          <g id="shari-group" transform="translate(190, 166)">
+            <ellipse id="shari-shadow" cx="0" cy="9" rx="58" ry="26" fill="#000" fill-opacity="0.45" />
+            <!-- Nucli ovalat del shari (s'enforteix en moldejar) -->
+            <ellipse id="shari-core" cx="0" cy="0" rx="56" ry="25" fill="url(#shari-grad)" opacity="0.42" />
+            <!-- Grans d'arròs individuals (es compacten dinàmicament en JS) -->
+            <g id="shari-grains"></g>
+          </g>
+
+          <!-- PAS 1: ANELLS DE MOLDEIG DEL SHARI -->
+          <g id="shari-ring-ui" transform="translate(190, 166)" style="transition: opacity 0.55s ease;">
+            <!-- Franja objectiu daurada -->
+            <circle cx="0" cy="0" r="65" fill="none" stroke="rgba(200, 169, 110, 0.16)" stroke-width="16" />
+            <circle cx="0" cy="0" r="73" fill="none" stroke="#C8A96E" stroke-width="0.7" stroke-opacity="0.45" stroke-dasharray="3 4" />
+            <circle cx="0" cy="0" r="57" fill="none" stroke="#C8A96E" stroke-width="0.7" stroke-opacity="0.45" stroke-dasharray="3 4" />
+            <!-- Anell exterior que es contreu -->
+            <circle id="shari-contract-ring" cx="0" cy="0" r="108" fill="none" stroke="#C8A96E" stroke-width="1.8" stroke-opacity="0.92" />
+            <text id="shari-hold-hint" x="0" y="130" text-anchor="middle" fill="#C8A96E" font-size="9.5" letter-spacing="0.2em" opacity="0.78" style="text-transform: uppercase;">Mantén premut</text>
+          </g>
+
+          <!-- PAS 2: GUIA DE L'ARROSSEGAMENT DEL WAGYU -->
+          <g id="wagyu-tray-hint" opacity="0" style="transition: opacity 0.6s ease;">
+            <rect x="98" y="294" width="184" height="78" rx="8" fill="rgba(20,20,22,0.55)" stroke="#C8A96E" stroke-width="0.6" stroke-opacity="0.25" stroke-dasharray="3 4" />
+            <g class="wagyu-hint-float">
+              <path d="M 190,280 L 190,254 M 184,260 L 190,253 L 196,260" stroke="#C8A96E" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+          </g>
+
+          <!-- LÀMINA DE WAGYU MARBREJAT (ARROSSEGABLE I DESPRÉS TORRADA) -->
+          <g class="wagyu-draggable" id="wagyu-piece" transform="translate(190, 333)" opacity="0" pointer-events="none">
+            <!-- Ombra -->
+            <path d="M -68,-14 C -46,-27 44,-27 68,-13 C 75,-2 72,11 63,19 C 42,27 -44,27 -65,18 C -73,10 -75,-3 -68,-14 Z"
+                  fill="#000" fill-opacity="0.46" transform="translate(0, 5)" />
+            <!-- Forma orgànica del Wagyu (deixa entreveure subtilment la vora del shari a sota) -->
+            <path id="wagyu-base-path"
+                  d="M -68,-14 C -46,-27 44,-27 68,-13 C 75,-2 72,11 63,19 C 42,27 -44,27 -65,18 C -73,10 -75,-3 -68,-14 Z"
+                  fill="url(#wagyu-raw)" stroke="#C88B83" stroke-width="0.8" stroke-opacity="0.55" />
+            <!-- Vetes fines de marbrejat Wagyu (sashi) -->
+            <g stroke="#F8EEE6" stroke-linecap="round" fill="none" opacity="0.62">
+              <path d="M -56,-7 C -40,-14 -24,-8 -10,-18" stroke-width="1.15" />
+              <path d="M -52,6 C -32,0 -20,12 -4,3 C 12,-4 30,-16 50,-10" stroke-width="1.3" />
+              <path d="M -36,16 C -16,10 -2,18 18,9 C 34,2 47,-2 61,3" stroke-width="1.1" />
+              <path d="M -24,-18 C -8,-10 10,-20 28,-13" stroke-width="0.9" />
+              <path d="M 10,18 C 26,12 42,17 56,10" stroke-width="0.85" />
+              <path d="M -60,1 C -46,-4 -38,5 -26,1" stroke-width="0.72" opacity="0.7" />
+              <path d="M 28,-7 C 40,-13 48,-6 62,-10" stroke-width="0.75" opacity="0.7" />
+            </g>
+
+            <!-- Capa de torrat del bufador (es revela horitzontalment en el Pas 3) -->
+            <g clip-path="url(#wagyu-sear-clip)">
+              <path d="M -68,-14 C -46,-27 44,-27 68,-13 C 75,-2 72,11 63,19 C 42,27 -44,27 -65,18 C -73,10 -75,-3 -68,-14 Z"
+                    fill="url(#wagyu-seared)" />
+              <!-- Brillantor caramel·litzada del greix fos -->
+              <path d="M -52,-8 C -20,-15 22,-15 54,-7" stroke="#F6D59C" stroke-width="2" stroke-opacity="0.48" stroke-linecap="round" />
+              <path d="M -46,5 C -14,1 20,8 50,2" stroke="#E8B468" stroke-width="1.3" stroke-opacity="0.38" stroke-linecap="round" />
+              <path d="M -34,-19 C -12,-21 14,-21 38,-17" stroke="#2D1508" stroke-width="2" stroke-opacity="0.52" stroke-linecap="round" />
+              <path d="M -40,18 C -10,21 18,20 44,15" stroke="#2D1508" stroke-width="1.8" stroke-opacity="0.48" stroke-linecap="round" />
+            </g>
+
+            <!-- Floc subtil de pa d'or i escates de sal (apareix al final) -->
+            <g id="wagyu-garnish" opacity="0" style="transition: opacity 0.8s ease;">
+              <polygon points="-4,-5 5,-8 8,-1 0,3 -6,0" fill="#E3C37D" fill-opacity="0.92" />
+              <circle cx="14" cy="-3" r="1.4" fill="#F2EFE9" fill-opacity="0.85" />
+              <circle cx="-13" cy="4" r="1.1" fill="#F2EFE9" fill-opacity="0.75" />
+            </g>
+          </g>
+
+          <!-- PAS 3: GUIA DE FLAMA DEL BUFADOR -->
+          <g id="torch-guide-ui" opacity="0" pointer-events="none" style="transition: opacity 0.55s ease;">
+            <line x1="92" y1="166" x2="288" y2="166" stroke="#D96B27" stroke-width="1.3" stroke-dasharray="5 5" stroke-opacity="0.72" />
+            <g class="torch-guide-sweep">
+              <ellipse cx="190" cy="166" rx="22" ry="6" fill="#D96B27" fill-opacity="0.4" />
+              <circle cx="190" cy="166" r="3.5" fill="#F6D59C" />
+            </g>
+            <path d="M 281,161 L 289,166 L 281,171" stroke="#D96B27" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="act-footer">
+        <p class="whisper-text" id="nigiri-whisper"></p>
+        <div class="dish-caption" id="nigiri-caption">
+          <h2 class="dish-name">Nigiri de Wagyu</h2>
+          <p class="dish-sub">Precisió i equilibri</p>
+        </div>
+        <button class="btn-subtle" id="btn-next-nigiri" type="button">Continuar</button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         ESTAT 3: ACTE III — LA ROBATA (EL FOC)
+         ======================================================================= -->
+    <section class="scene" id="scene-robata" aria-label="Acte III: La Robata">
+      <div class="act-header">
+        <p class="act-eyebrow">Acte III · El Foc</p>
+        <h1 class="act-title">La Robata</h1>
+        <p class="act-instruction" id="robata-instruction">Mantén premut per avivar la brasa fins al punt de caramel·lització</p>
+      </div>
+
+      <div class="act-canvas-zone" id="robata-zone">
+        <svg class="robata-svg" id="robata-svg" viewBox="0 0 380 355" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="ember-pit-glow" cx="50%" cy="54%" r="52%">
+              <stop offset="0%" stop-color="#FF9B42" stop-opacity="0.95" />
+              <stop offset="48%" stop-color="#D96B27" stop-opacity="0.65" />
+              <stop offset="85%" stop-color="#8B2626" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#0B0B0C" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="temp-arc-grad" x1="55" y1="125" x2="325" y2="125" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8B2626" />
+              <stop offset="55%" stop-color="#D96B27" />
+              <stop offset="100%" stop-color="#E7C278" />
+            </linearGradient>
+            <linearGradient id="cod-raw-grad" x1="-90" y1="-34" x2="90" y2="38" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F6F3EC" />
+              <stop offset="60%" stop-color="#E4DFD4" />
+              <stop offset="100%" stop-color="#CBC3B4" />
+            </linearGradient>
+            <linearGradient id="cod-miso-glaze" x1="-90" y1="-36" x2="92" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E5AE4F" />
+              <stop offset="46%" stop-color="#C67B28" />
+              <stop offset="82%" stop-color="#8F4915" />
+              <stop offset="100%" stop-color="#B96E24" />
+            </linearGradient>
+            <filter id="ember-blur" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="8" />
+            </filter>
+          </defs>
+
+          <!-- INDICADOR DE TEMPERATURA EN ARC SUPERIOR -->
+          <g id="robata-gauge">
+            <!-- Etiqueta del punt de caramel·lització -->
+            <text class="temp-label" x="262" y="34" text-anchor="middle">Punt de caramel·lització</text>
+            <line x1="262" y1="41" x2="262" y2="57" stroke="#C8A96E" stroke-width="0.7" stroke-opacity="0.62" />
+
+            <!-- Arc base (de -148° a -32°, centre 190, 215, radi 166) -->
+            <path id="temp-arc-bg"
+                  d="M 49,127 A 166,166 0 0 1 331,127"
+                  stroke="rgba(242, 239, 233, 0.12)"
+                  stroke-width="3.2"
+                  stroke-linecap="round" />
+
+            <!-- Zona daurada ideal (aprox. 64% a 86% de l'arc) -->
+            <path id="temp-arc-sweet"
+                  d="M 228,53.4 A 166,166 0 0 1 294.7,86.1"
+                  stroke="rgba(200, 169, 110, 0.36)"
+                  stroke-width="8"
+                  stroke-linecap="round" />
+            <path d="M 228,53.4 A 166,166 0 0 1 294.7,86.1"
+                  stroke="#C8A96E"
+                  stroke-width="1.4"
+                  stroke-linecap="round" />
+
+            <!-- Progrés actiu de temperatura -->
+            <path id="temp-arc-fill"
+                  d="M 49,127 A 166,166 0 0 1 331,127"
+                  stroke="url(#temp-arc-grad)"
+                  stroke-width="4"
+                  stroke-linecap="round" />
+
+            <!-- Punt lluminós indicador sobre l'arc -->
+            <circle id="temp-arc-dot" cx="49" cy="127" r="4.2" fill="#F2EFE9" stroke="#C8A96E" stroke-width="1.4" />
+          </g>
+
+          <!-- GRAELLA ROBATA SOBRE BRASES BINCHOTAN -->
+          <g transform="translate(190, 224)">
+            <!-- Marc exterior de la graella (vista 3/4 subtil) -->
+            <rect x="-142" y="-82" width="284" height="172" rx="14" fill="#09090A" stroke="#C8A96E" stroke-width="0.9" stroke-opacity="0.32" />
+            <rect x="-132" y="-72" width="264" height="152" rx="9" fill="#0F0D0D" stroke="rgba(255,255,255,0.06)" stroke-width="0.8" />
+
+            <!-- Halo incandescent sota el carbó (controlat per JS) -->
+            <ellipse id="ember-glow-layer" cx="0" cy="4" rx="124" ry="66" fill="url(#ember-pit-glow)" opacity="0.1" filter="url(#ember-blur)" />
+
+            <!-- Trossos orgànics de carbó binchotan -->
+            <g id="binchotan-coals">
+              <!-- Bases fosques -->
+              <g fill="#191616" stroke="#292321" stroke-width="0.9">
+                <polygon points="-108,-42 -62,-50 -48,-24 -94,-16" />
+                <polygon points="-46,-54 14,-48 18,-22 -38,-24" />
+                <polygon points="28,-50 96,-44 106,-16 34,-20" />
+                <polygon points="-112,-8 -52,-14 -44,18 -104,24" />
+                <polygon points="-36,-14 32,-16 40,18 -28,22" />
+                <polygon points="44,-14 110,-8 102,24 38,18" />
+                <polygon points="-98,32 -32,26 -24,56 -88,60" />
+                <polygon points="-16,28 48,26 54,58 -12,56" />
+                <polygon points="56,28 108,32 96,58 48,54" />
+              </g>
+              <!-- Vores incandescents del binchotan (opacitat controlada per calor) -->
+              <g id="binchotan-hot" opacity="0.08" stroke="#FF8A34" stroke-width="1.35" stroke-linecap="round">
+                <polygon points="-102,-38 -64,-45 -54,-26 -90,-20" fill="rgba(217,107,39,0.55)" />
+                <polygon points="-41,-49 10,-44 13,-25 -34,-27" fill="rgba(255,146,56,0.7)" />
+                <polygon points="34,-45 90,-40 98,-20 38,-23" fill="rgba(217,107,39,0.55)" />
+                <polygon points="-104,-4 -56,-9 -50,14 -96,19" fill="rgba(217,107,39,0.62)" />
+                <polygon points="-30,-10 27,-11 33,14 -23,17" fill="rgba(255,168,78,0.82)" />
+                <polygon points="48,-9 102,-4 95,19 44,14" fill="rgba(217,107,39,0.6)" />
+                <polygon points="-90,36 -36,31 -30,52 -82,55" fill="rgba(196,82,28,0.5)" />
+                <polygon points="-11,32 42,31 47,53 -8,52" fill="rgba(255,134,48,0.68)" />
+                <polygon points="60,32 100,36 91,53 54,50" fill="rgba(196,82,28,0.48)" />
+              </g>
+            </g>
+
+            <!-- Barres metàl·liques de la graella robata -->
+            <g stroke-linecap="round">
+              <g stroke="#242325" stroke-width="3.2">
+                <line x1="-128" y1="-54" x2="128" y2="-54" />
+                <line x1="-128" y1="-30" x2="128" y2="-30" />
+                <line x1="-128" y1="-6" x2="128" y2="-6" />
+                <line x1="-128" y1="18" x2="128" y2="18" />
+                <line x1="-128" y1="42" x2="128" y2="42" />
+                <line x1="-128" y1="64" x2="128" y2="64" />
+              </g>
+              <!-- Reflex taronja subtil sota les barres -->
+              <g id="grate-ember-sheen" stroke="#D96B27" stroke-width="1" opacity="0.1">
+                <line x1="-126" y1="-52.5" x2="126" y2="-52.5" />
+                <line x1="-126" y1="-28.5" x2="126" y2="-28.5" />
+                <line x1="-126" y1="-4.5" x2="126" y2="-4.5" />
+                <line x1="-126" y1="19.5" x2="126" y2="19.5" />
+                <line x1="-126" y1="43.5" x2="126" y2="43.5" />
+                <line x1="-126" y1="65.5" x2="126" y2="65.5" />
+              </g>
+            </g>
+
+            <!-- LLOM DE TARA (BACALLÀ NEGRE AMB MISO) -->
+            <g id="cod-fillet" transform="translate(0, 2) rotate(-5)">
+              <!-- Ombra sobre la graella -->
+              <path d="M -86,-20 C -54,-38 42,-36 86,-13 C 94,-2 90,15 76,25 C 44,38 -52,40 -84,26 C -94,13 -94,-7 -86,-20 Z"
+                    fill="#000" fill-opacity="0.58" transform="translate(2, 8)" />
+              <!-- Pell fosca subtil a la vora superior -->
+              <path d="M -85,-20 C -52,-39 44,-37 86,-14 C 48,-28 -50,-28 -85,-13 Z" fill="#1C1D20" />
+              <!-- Base blanca nacrada del bacallà amb lleuger relleu -->
+              <path d="M -86,-18 C -54,-35 42,-33 86,-12 C 93,-1 89,14 75,24 C 43,36 -52,38 -84,24 C -94,12 -94,-6 -86,-18 Z"
+                    fill="url(#cod-raw-grad)" stroke="#D9D3C7" stroke-width="0.85" />
+              <!-- Reflex nacrat suau superior -->
+              <path d="M -68,-14 C -28,-24 22,-22 66,-8" stroke="#FFFFFF" stroke-width="3.2" stroke-opacity="0.34" stroke-linecap="round" />
+              <!-- Làmines naturals del llom -->
+              <g stroke="rgba(120, 110, 96, 0.24)" stroke-width="1" fill="none" stroke-linecap="round">
+                <path d="M -58,-22 C -47,-2 -49,15 -59,27" />
+                <path d="M -28,-26 C -17,-3 -19,17 -29,30" />
+                <path d="M 4,-26 C 14,-2 12,18 2,30" />
+                <path d="M 35,-23 C 44,-2 42,15 33,27" />
+                <path d="M 62,-16 C 69,0 66,13 58,22" />
+              </g>
+
+              <!-- Capa progressiva de glacejat daurat de miso caramel·litzat -->
+              <g id="cod-glaze-layer" opacity="0">
+                <path d="M -86,-18 C -54,-35 42,-33 86,-12 C 93,-1 89,14 75,24 C 43,36 -52,38 -84,24 C -94,12 -94,-6 -86,-18 Z"
+                      fill="url(#cod-miso-glaze)" />
+                <!-- Marques subtils de caramel·lització i brillantor lacada -->
+                <path d="M -58,-18 C -47,-2 -49,14 -59,25 M -28,-23 C -17,-3 -19,17 -28,28 M 5,-23 C 14,-2 12,17 3,28 M 36,-20 C 44,-2 42,15 34,25"
+                      stroke="#5A280A" stroke-width="2" stroke-opacity="0.54" stroke-linecap="round" />
+                <path d="M -64,-10 C -22,-19 24,-18 66,-7" stroke="#FCE3AE" stroke-width="2.5" stroke-opacity="0.54" stroke-linecap="round" />
+                <path d="M -46,10 C -12,5 20,12 54,5" stroke="#F4CA7B" stroke-width="1.35" stroke-opacity="0.38" stroke-linecap="round" />
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="act-footer">
+        <p class="whisper-text" id="robata-whisper"></p>
+        <button class="hold-pad" id="robata-hold-btn" type="button">
+          <span class="hold-dot"></span>
+          <span>Avivar la brasa</span>
+        </button>
+        <div class="dish-caption" id="robata-caption">
+          <h2 class="dish-name">Tara</h2>
+          <p class="dish-sub">Bacallà negre glacejat amb miso</p>
+        </div>
+        <button class="btn-subtle" id="btn-next-robata" type="button">Continuar</button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         ESTAT 4: ACTE IV — EL MARIDATGE (LA COPA)
+         ======================================================================= -->
+    <section class="scene" id="scene-wine" aria-label="Acte IV: El Maridatge">
+      <div class="act-header">
+        <p class="act-eyebrow">Acte IV · El Maridatge</p>
+        <h1 class="act-title">La Copa</h1>
+        <p class="act-instruction" id="wine-instruction">Mantén premut per servir el vi fins a la marca de degustació</p>
+      </div>
+
+      <div class="act-canvas-zone" id="wine-zone">
+        <svg class="wine-svg" id="wine-svg" viewBox="0 0 380 415" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- Retall interior exacte del calze de la copa -->
+            <clipPath id="wine-bowl-clip">
+              <path d="M 136,154 C 130,196 125,235 144,264 C 156,281 171,288 184,288 C 197,288 212,281 224,264 C 243,235 238,196 232,154 Z" />
+            </clipPath>
+            <linearGradient id="wine-liquid-grad" x1="184" y1="180" x2="184" y2="290" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#A42C30" />
+              <stop offset="45%" stop-color="#7B1D22" />
+              <stop offset="100%" stop-color="#3E0A0E" />
+            </linearGradient>
+            <linearGradient id="glass-body-tint" x1="130" y1="154" x2="238" y2="288" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F2EFE9" stop-opacity="0.09" />
+              <stop offset="50%" stop-color="#F2EFE9" stop-opacity="0.015" />
+              <stop offset="100%" stop-color="#F2EFE9" stop-opacity="0.07" />
+            </linearGradient>
+            <linearGradient id="bottle-dark" x1="0" y1="-120" x2="0" y2="66" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1E1D20" stop-opacity="1" />
+              <stop offset="52%" stop-color="#141416" stop-opacity="0.96" />
+              <stop offset="82%" stop-color="#0E0E10" stop-opacity="0.58" />
+              <stop offset="100%" stop-color="#0B0B0C" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="bottle-stroke-fade" x1="0" y1="-120" x2="0" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F2EFE9" stop-opacity="0.28" />
+              <stop offset="68%" stop-color="#F2EFE9" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#F2EFE9" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="crystal-sheen-grad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+              <stop offset="50%" stop-color="#F7EFE0" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+
+          <!-- RAIG DE VI (darrere el llavi frontal de la copa, calculat dinàmicament) -->
+          <path id="wine-stream" d="" stroke="#9D282C" stroke-width="3.2" stroke-linecap="round" opacity="0" />
+          <path id="wine-stream-highlight" d="" stroke="#D5676A" stroke-width="0.9" stroke-linecap="round" opacity="0" />
+
+          <!-- COLL D'AMPOLLA MINIMALISTA (Part superior dreta, rota al voltant de (312, 86)) -->
+          <g id="wine-bottle" transform="translate(312, 86) rotate(-24)">
+            <!-- Cos superior i espatlla amb esvaïment suau cap a la foscor -->
+            <path d="M -26,18 C -26,-16 -14,-24 -12,-58 L -11,-118 L 11,-118 L 12,-58 C 14,-24 26,-16 26,18 L 28,66 L -28,66 Z"
+                  fill="url(#bottle-dark)" />
+            <path d="M -28,64 L -26,18 C -26,-16 -14,-24 -12,-58 L -11,-118 L 11,-118 L 12,-58 C 14,-24 26,-16 26,18 L 28,64"
+                  fill="none" stroke="url(#bottle-stroke-fade)" stroke-width="0.95" />
+            <!-- Càpsula daurada al coll -->
+            <path d="M -11.4,-118 L 11.4,-118 L 11.8,-72 L -11.8,-72 Z" fill="rgba(200, 169, 110, 0.16)" stroke="#C8A96E" stroke-width="0.7" stroke-opacity="0.58" />
+            <line x1="-11.8" y1="-72" x2="11.8" y2="-72" stroke="#C8A96E" stroke-width="0.9" stroke-opacity="0.8" />
+            <!-- Anell de la boca -->
+            <rect x="-13" y="-121" width="26" height="5.5" rx="2" fill="#181719" stroke="#C8A96E" stroke-width="0.8" stroke-opacity="0.65" />
+            <!-- Reflex fi de vidre -->
+            <path d="M -6,-110 L -6,-56 C -8,-28 -18,-18 -18,16 L -18,46" stroke="url(#bottle-stroke-fade)" stroke-width="1" stroke-linecap="round" />
+          </g>
+
+          <!-- COPA DE VI DE CRISTALL -->
+          <g id="wine-glass-group">
+            <!-- Ombra subtil a la base -->
+            <ellipse cx="184" cy="390" rx="46" ry="6" fill="#000" fill-opacity="0.52" />
+
+            <!-- Fons translúcid del calze -->
+            <path d="M 134,152 C 128,196 123,237 143,266 C 155,284 171,290 184,290 C 197,290 213,284 225,266 C 245,237 240,196 234,152 Z"
+                  fill="url(#glass-body-tint)" />
+
+            <!-- VI DINÀMIC RETALLAT DINS LA COPA -->
+            <g clip-path="url(#wine-bowl-clip)">
+              <path id="wine-liquid-path" d="M 110,300 L 260,300 L 260,305 L 110,305 Z" fill="url(#wine-liquid-grad)" />
+              <!-- Menisc brillant a la superfície -->
+              <path id="wine-meniscus-path" d="" fill="none" stroke="#CC5559" stroke-width="1.4" stroke-opacity="0.65" />
+              <!-- Reflex diagonal del cristall en completar -->
+              <polygon class="glass-sheen" id="glass-sheen" points="145,148 182,148 152,296 115,296" fill="url(#crystal-sheen-grad)" />
+            </g>
+
+            <!-- Marca tènue del nivell ideal de degustació (terç inferior del calze: y = 240) -->
+            <g id="wine-target-mark" style="transition: opacity 0.6s ease;">
+              <line x1="136" y1="240" x2="232" y2="240" stroke="#C8A96E" stroke-width="0.75" stroke-dasharray="3 4" stroke-opacity="0.48" />
+              <line x1="236" y1="240" x2="250" y2="240" stroke="#C8A96E" stroke-width="0.85" stroke-opacity="0.72" />
+              <text x="255" y="243" fill="#C8A96E" font-size="8.8" letter-spacing="0.14em" opacity="0.78" style="text-transform: uppercase;">Nivell ideal</text>
+            </g>
+
+            <!-- Contorns de cristall fi -->
+            <ellipse cx="184" cy="152" rx="50" ry="6.5" stroke="rgba(242, 239, 233, 0.44)" stroke-width="1.15" />
+            <path d="M 134,152 C 128,196 123,237 143,266 C 155,284 171,290 184,290 C 197,290 213,284 225,266 C 245,237 240,196 234,152"
+                  stroke="rgba(242, 239, 233, 0.44)" stroke-width="1.2" stroke-linecap="round" />
+
+            <!-- Reflexos subtils laterals del cristall -->
+            <path d="M 143,166 C 138,200 137,232 151,257" stroke="#FFFFFF" stroke-width="1.35" stroke-opacity="0.22" stroke-linecap="round" />
+            <path d="M 225,172 C 228,202 227,228 218,248" stroke="#FFFFFF" stroke-width="0.85" stroke-opacity="0.14" stroke-linecap="round" />
+
+            <!-- Tija i peu de la copa -->
+            <line x1="184" y1="290" x2="184" y2="383" stroke="rgba(242, 239, 233, 0.44)" stroke-width="2" />
+            <line x1="183.2" y1="292" x2="183.2" y2="381" stroke="#FFFFFF" stroke-width="0.6" stroke-opacity="0.32" />
+            <path d="M 140,387 C 156,381 212,381 228,387" stroke="rgba(242, 239, 233, 0.48)" stroke-width="1.4" stroke-linecap="round" />
+            <ellipse cx="184" cy="388" rx="44" ry="4.5" stroke="rgba(242, 239, 233, 0.24)" stroke-width="0.85" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="act-footer">
+        <p class="whisper-text" id="wine-whisper"></p>
+        <button class="hold-pad" id="wine-hold-btn" type="button">
+          <span class="hold-dot"></span>
+          <span>Servir el vi</span>
+        </button>
+        <div class="dish-caption" id="wine-caption">
+          <h2 class="dish-name">Maridatge a punt</h2>
+          <p class="dish-sub">Aromes en equilibri</p>
+        </div>
+        <button class="btn-subtle" id="btn-next-wine" type="button">Continuar</button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         ESTAT 5: ACTE V — LA REVELACIÓ I EL VAL REGAL
+         ======================================================================= -->
+    <section class="scene" id="scene-reveal" aria-label="La Revelació">
+      <!-- Fase A: Cortina japonesa Noren -->
+      <div class="noren-layer" id="noren-layer" role="button" tabindex="0" aria-label="Obrir les cortines">
+        <div class="noren-rod" aria-hidden="true"></div>
+        <div class="noren-panels" aria-hidden="true">
+          <div class="noren-panel noren-panel-left" id="noren-left">
+            <div class="noren-emblem-half left">
+              <svg viewBox="0 0 146 146" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="73" cy="73" r="64" stroke="#C8A96E" stroke-width="1.2" stroke-opacity="0.72" />
+                <circle cx="73" cy="73" r="52" stroke="#C8A96E" stroke-width="0.6" stroke-opacity="0.35" stroke-dasharray="2 4" />
+                <path d="M 38,85 Q 73,54 108,85" stroke="#C8A96E" stroke-width="1" stroke-opacity="0.62" />
+                <circle cx="73" cy="60" r="9" stroke="#C8A96E" stroke-width="1" stroke-opacity="0.78" />
+                <line x1="73" y1="22" x2="73" y2="38" stroke="#C8A96E" stroke-width="0.75" stroke-opacity="0.55" />
+                <line x1="73" y1="108" x2="73" y2="124" stroke="#C8A96E" stroke-width="0.75" stroke-opacity="0.55" />
+              </svg>
+            </div>
+          </div>
+          <div class="noren-panel noren-panel-right" id="noren-right">
+            <div class="noren-emblem-half right">
+              <svg viewBox="0 0 146 146" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="73" cy="73" r="64" stroke="#C8A96E" stroke-width="1.2" stroke-opacity="0.72" />
+                <circle cx="73" cy="73" r="52" stroke="#C8A96E" stroke-width="0.6" stroke-opacity="0.35" stroke-dasharray="2 4" />
+                <path d="M 38,85 Q 73,54 108,85" stroke="#C8A96E" stroke-width="1" stroke-opacity="0.62" />
+                <circle cx="73" cy="60" r="9" stroke="#C8A96E" stroke-width="1" stroke-opacity="0.78" />
+                <line x1="73" y1="22" x2="73" y2="38" stroke="#C8A96E" stroke-width="0.75" stroke-opacity="0.55" />
+                <line x1="73" y1="108" x2="73" y2="124" stroke="#C8A96E" stroke-width="0.75" stroke-opacity="0.55" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="noren-lead">
+          <p>El teu Omakase virtual està a punt...<br /><span class="lead-accent">però el de veritat t'espera a taula.</span></p>
+        </div>
+
+        <div class="noren-hint">
+          <span>‹</span>
+          <span>Llisca o toca per obrir</span>
+          <span>›</span>
+        </div>
+      </div>
+
+      <!-- Fase B: Targeta Regal digital (emplenada dinàmicament des de CONFIG en revelar) -->
+      <div class="voucher-stage" id="voucher-stage">
+        <article class="voucher-card" aria-label="Targeta regal">
+          <div class="voucher-inner">
+            <span class="voucher-corner tl" aria-hidden="true"></span>
+            <span class="voucher-corner tr" aria-hidden="true"></span>
+            <span class="voucher-corner bl" aria-hidden="true"></span>
+            <span class="voucher-corner br" aria-hidden="true"></span>
+
+            <p class="voucher-kicker" id="v-kicker"></p>
+            <h1 class="voucher-brand" id="v-venue"></h1>
+            <p class="voucher-subtitle" id="v-subtitle"></p>
+
+            <div class="voucher-divider" aria-hidden="true">
+              <span class="voucher-diamond"></span>
+            </div>
+
+            <p class="voucher-experience" id="v-experience"></p>
+
+            <div class="voucher-recipient-block">
+              <p class="voucher-for-label">Per a</p>
+              <p class="voucher-recipient" id="v-recipient"></p>
+              <p class="voucher-dedication" id="v-dedication"></p>
+              <p class="voucher-sender" id="v-sender"></p>
+            </div>
+
+            <div class="voucher-code-wrap" id="v-code-wrap">
+              <span class="voucher-code-label">Referència</span>
+              <span class="voucher-code-value" id="v-code"></span>
+            </div>
+
+            <div class="voucher-meta">
+              <span id="v-address"></span>
+              <a class="voucher-link" id="v-url" href="#" target="_blank" rel="noopener noreferrer"></a>
+            </div>
+          </div>
+        </article>
+
+        <div class="voucher-actions">
+          <button class="btn-action" id="btn-print" type="button">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            Guardar / Imprimir val
+          </button>
+          <button class="btn-action secondary" id="btn-replay" type="button">
+            Repetir el ritual
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       CONFIGURACIÓ DEL VAL REGAL (Editable)
+       ========================================================================= */
+    const CONFIG = {
+      recipientName: "Charlie i Catalina",
+      senderName: "",
+      experienceTitle: "Menú Omakase amb degustació de vins",
+      dedication: "Per la vostra hospitalitat i generositat",
+      voucherCode: "",
+      dateLabel: "2027",
+      venueName: "Os-Kuro",
+      venueSubtitle: "Sushi Bar & Robata",
+      venueAddress: "Hotel Claris · C/ de València, 271, Barcelona",
+      venueUrl: "https://www.os-kuro.com"
+    };
+
+    /* =========================================================================
+       MOTOR D'ÀUDIO PROCEDIMENTAL (Web Audio API — Sense fitxers externs)
+       ========================================================================= */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.noiseBuffer = null;
+        this.muted = false;
+
+        // Nodes actius continus per aturar-los netament en qualsevol moment
+        this.shariNode = null;
+        this.emberNode = null;
+        this.emberTimer = null;
+        this.emberHeat = 0;
+        this.wineNode = null;
+        this.wineBubbleTimer = null;
+        this.wineLevel = 0;
+        this.lastSwishTime = 0;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = this.muted ? 0 : 0.85;
+          this.masterGain.connect(this.ctx.destination);
+          this._createNoiseBuffer();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      _createNoiseBuffer() {
+        if (!this.ctx) return;
+        const length = this.ctx.sampleRate * 2;
+        const buffer = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        this.noiseBuffer = buffer;
+      }
+
+      setMuted(isMuted) {
+        this.muted = isMuted;
+        if (this.masterGain && this.ctx) {
+          const now = this.ctx.currentTime;
+          this.masterGain.gain.cancelScheduledValues(now);
+          this.masterGain.gain.setTargetAtTime(isMuted ? 0 : 0.85, now, 0.035);
+        }
+        if (!isMuted && this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      stopAllContinuous() {
+        this.stopShariPress();
+        this.stopEmberCrackle();
+        this.stopWinePour();
+      }
+
+      // Toc suau de bambú (shishi-odoshi) en començar i en transicions
+      playBambooTap() {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+
+        const osc1 = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const filter = this.ctx.createBiquadFilter();
+
+        osc1.type = "triangle";
+        osc1.frequency.setValueAtTime(510, now);
+        osc1.frequency.exponentialRampToValueAtTime(340, now + 0.11);
+
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(1080, now);
+        osc2.frequency.exponentialRampToValueAtTime(790, now + 0.06);
+
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(620, now);
+        filter.Q.value = 2.4;
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.28, now + 0.006);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.24);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 0.26);
+        osc2.stop(now + 0.26);
+      }
+
+      // Swish delicat de fulla yanagiba
+      playKnifeSwish(intensity = 1) {
+        if (!this.ctx || this.muted || !this.noiseBuffer) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastSwishTime < 0.16) return;
+        this.lastSwishTime = now;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.setValueAtTime(3100, now);
+        filter.frequency.exponentialRampToValueAtTime(880, now + 0.26);
+        filter.Q.value = 3.2;
+
+        const gain = this.ctx.createGain();
+        const peak = Math.min(0.22, 0.14 * intensity);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(peak, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+
+        src.start(now);
+        src.stop(now + 0.3);
+
+        // Brillant metàl·lic subtíl·lim
+        const steel = this.ctx.createOscillator();
+        const sGain = this.ctx.createGain();
+        steel.type = "sine";
+        steel.frequency.setValueAtTime(3650, now);
+        steel.frequency.exponentialRampToValueAtTime(2400, now + 0.14);
+        sGain.gain.setValueAtTime(0.0005, now);
+        sGain.gain.linearRampToValueAtTime(0.018, now + 0.02);
+        sGain.gain.exponentialRampToValueAtTime(0.0002, now + 0.16);
+        steel.connect(sGain);
+        sGain.connect(this.masterGain);
+        steel.start(now);
+        steel.stop(now + 0.18);
+      }
+
+      // Micro-tic de fusta/bambú en escala pentatònica en avançar els dies de maduració
+      playAgingTick(day) {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+        // Escala pentatònica japonesa Yo (Re, Mi, Sol, La, Si)
+        const scale = [293.66, 329.63, 392.00, 440.00, 493.88, 587.33, 659.25, 783.99];
+        const idx = Math.min(scale.length - 1, Math.floor((day / 14) * scale.length));
+        const freq = scale[idx];
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.96, now + 0.075);
+
+        gain.gain.setValueAtTime(0.0005, now);
+        gain.gain.linearRampToValueAtTime(0.068, now + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.0004, now + 0.085);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.095);
+      }
+
+      // Ressonància suau de confirmació
+      playSoftChime(freq = 587.33) {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const osc2 = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        osc2.type = "sine";
+        osc2.frequency.setValueAtTime(freq * 1.5, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.95);
+
+        osc.connect(gain);
+        osc2.connect(gain);
+        gain.connect(this.masterGain);
+
+        osc.start(now);
+        osc2.start(now);
+        osc.stop(now + 1.0);
+        osc2.stop(now + 1.0);
+      }
+
+      // Murmuri suau en premsar el shari
+      startShariPress() {
+        if (!this.ctx || this.shariNode) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(146, now);
+        osc.frequency.linearRampToValueAtTime(220, now + 2.4);
+
+        gain.gain.setValueAtTime(0.0005, now);
+        gain.gain.linearRampToValueAtTime(0.045, now + 0.25);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        this.shariNode = { osc, gain };
+      }
+
+      stopShariPress() {
+        if (!this.shariNode || !this.ctx) return;
+        const { osc, gain } = this.shariNode;
+        const now = this.ctx.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setTargetAtTime(0.0001, now, 0.05);
+        setTimeout(() => { try { osc.stop(); } catch (_) {} }, 180);
+        this.shariNode = null;
+      }
+
+      // Col·locació suau del Wagyu sobre l'arròs
+      playSoftPlace() {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(92, now + 0.14);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.18);
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.2);
+        this.playSoftChime(659.25);
+      }
+
+      // Xiuxiueig breu de flama de bufador (Acte II Pas 3)
+      playFlameWhoosh() {
+        if (!this.ctx || this.muted || !this.noiseBuffer) return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastSwishTime < 0.14) return;
+        this.lastSwishTime = now;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = "bandpass";
+        lp.frequency.setValueAtTime(640, now);
+        lp.frequency.exponentialRampToValueAtTime(1450, now + 0.14);
+        lp.frequency.exponentialRampToValueAtTime(520, now + 0.42);
+        lp.Q.value = 1.3;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+
+        src.connect(lp);
+        lp.connect(gain);
+        gain.connect(this.masterGain);
+        src.start(now);
+        src.stop(now + 0.46);
+      }
+
+      // Crepitar procedimental de brasa binchotan (Acte III)
+      startEmberCrackle() {
+        if (!this.ctx || this.emberNode || !this.noiseBuffer) return;
+        const now = this.ctx.currentTime;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        src.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(340, now);
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.06, now + 0.3);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.masterGain);
+        src.start(now);
+
+        this.emberNode = { src, filter, gain };
+
+        const spawnPop = () => {
+          if (!this.emberNode || !this.ctx) return;
+          if (!this.muted) this._playCharcoalPop(this.emberHeat);
+          const delay = Math.max(45, 220 - this.emberHeat * 155) + Math.random() * 140;
+          this.emberTimer = setTimeout(spawnPop, delay);
+        };
+        spawnPop();
+      }
+
+      updateEmberHeat(heat) {
+        this.emberHeat = heat;
+        if (!this.emberNode || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.emberNode.filter.frequency.setTargetAtTime(280 + heat * 620, now, 0.08);
+        this.emberNode.gain.gain.setTargetAtTime(0.045 + heat * 0.11, now, 0.08);
+      }
+
+      _playCharcoalPop(heat) {
+        if (!this.ctx || !this.noiseBuffer) return;
+        const now = this.ctx.currentTime;
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = "bandpass";
+        hp.frequency.setValueAtTime(1600 + Math.random() * 2800, now);
+        hp.Q.value = 4.5;
+
+        const gain = this.ctx.createGain();
+        const amp = (0.04 + heat * 0.09) * (0.5 + Math.random() * 0.7);
+        gain.gain.setValueAtTime(amp, now);
+        gain.gain.exponentialRampToValueAtTime(0.0005, now + 0.018 + Math.random() * 0.025);
+
+        src.connect(hp);
+        hp.connect(gain);
+        gain.connect(this.masterGain);
+        src.start(now, Math.random() * 1.4, 0.06);
+      }
+
+      stopEmberCrackle() {
+        if (this.emberTimer) {
+          clearTimeout(this.emberTimer);
+          this.emberTimer = null;
+        }
+        if (!this.emberNode || !this.ctx) return;
+        const { src, gain } = this.emberNode;
+        const now = this.ctx.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setTargetAtTime(0.0001, now, 0.08);
+        setTimeout(() => { try { src.stop(); } catch (_) {} }, 260);
+        this.emberNode = null;
+      }
+
+      // So líquid filtrat amb freqüència ascendent (Acte IV)
+      startWinePour(initialLevel = 0) {
+        if (!this.ctx || this.wineNode || !this.noiseBuffer) return;
+        this.wineLevel = initialLevel;
+        const now = this.ctx.currentTime;
+
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuffer;
+        src.loop = true;
+
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(380 + initialLevel * 820, now);
+        bp.Q.value = 5.2;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.14);
+
+        src.connect(bp);
+        bp.connect(gain);
+        gain.connect(this.masterGain);
+        src.start(now);
+
+        this.wineNode = { src, bp, gain };
+
+        // Micro-bombolles resonants la freqüència de les quals puja amb el nivell
+        const spawnBubble = () => {
+          if (!this.wineNode || !this.ctx) return;
+          if (!this.muted) this._playLiquidDrop(this.wineLevel);
+          this.wineBubbleTimer = setTimeout(spawnBubble, 55 + Math.random() * 65);
+        };
+        spawnBubble();
+      }
+
+      updateWineLevel(level) {
+        this.wineLevel = level;
+        if (!this.wineNode || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        this.wineNode.bp.frequency.setTargetAtTime(380 + level * 880, now, 0.06);
+      }
+
+      _playLiquidDrop(level) {
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const base = 360 + level * 680 + Math.random() * 140;
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(base, now);
+        osc.frequency.exponentialRampToValueAtTime(base * 1.48, now + 0.045);
+
+        gain.gain.setValueAtTime(0.0005, now);
+        gain.gain.linearRampToValueAtTime(0.032, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0004, now + 0.055);
+
+        osc.connect(gain);
+        gain.connect(this.masterGain);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+
+      stopWinePour() {
+        if (this.wineBubbleTimer) {
+          clearTimeout(this.wineBubbleTimer);
+          this.wineBubbleTimer = null;
+        }
+        if (!this.wineNode || !this.ctx) return;
+        const { src, gain } = this.wineNode;
+        const now = this.ctx.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setTargetAtTime(0.0001, now, 0.05);
+        setTimeout(() => { try { src.stop(); } catch (_) {} }, 200);
+        this.wineNode = null;
+      }
+
+      // Clinc delicat de copa de cristall
+      playCrystalClink() {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+        const partials = [
+          { f: 2140, a: 0.085, d: 1.9 },
+          { f: 2146.5, a: 0.055, d: 1.85 },
+          { f: 4295, a: 0.025, d: 1.1 }
+        ];
+        partials.forEach(({ f, a, d }) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.0005, now);
+          gain.gain.linearRampToValueAtTime(a, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.0002, now + d);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + d + 0.05);
+        });
+      }
+
+      // Campana japonesa profunda (Rin) en obrir les cortines Noren
+      playRinBell() {
+        if (!this.ctx || this.muted) return;
+        const now = this.ctx.currentTime;
+        const partials = [
+          { f: 220, a: 0.16, d: 4.8 },
+          { f: 221.6, a: 0.11, d: 4.6 },
+          { f: 604, a: 0.07, d: 3.4 },
+          { f: 1142, a: 0.032, d: 2.3 },
+          { f: 1790, a: 0.015, d: 1.4 }
+        ];
+        partials.forEach(({ f, a, d }) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.0004, now);
+          gain.gain.linearRampToValueAtTime(a, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.00015, now + d);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + d + 0.1);
+        });
+      }
+    }
+
+    /* =========================================================================
+       MOTOR DE PARTÍCULES SOBRE CANVAS ÚNIC (Estela, Fum, Espurnes, Pols Daurada)
+       ========================================================================= */
+    class ParticleEngine {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.particles = [];
+        this.bladeTrail = [];
+        this.ambientDust = false;
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.resize();
+        window.addEventListener("resize", () => this.resize());
+        this._loop();
+      }
+
+      resize() {
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = Math.floor(this.width * this.dpr);
+        this.canvas.height = Math.floor(this.height * this.dpr);
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      }
+
+      clear() {
+        this.particles.length = 0;
+        this.bladeTrail.length = 0;
+        this.ctx.clearRect(0, 0, this.width, this.height);
+      }
+
+      // Estela lluminosa de ganivet yanagiba (Acte I)
+      addBladePoint(x, y) {
+        this.bladeTrail.push({ x, y, life: 1 });
+        if (this.bladeTrail.length > 26) this.bladeTrail.shift();
+        if (Math.random() < 0.45) {
+          this.particles.push({
+            type: "spark",
+            x: x + (Math.random() - 0.5) * 6,
+            y: y + (Math.random() - 0.5) * 6,
+            vx: (Math.random() - 0.5) * 0.9,
+            vy: (Math.random() - 0.5) * 0.9 - 0.25,
+            size: 1 + Math.random() * 1.4,
+            life: 1,
+            decay: 0.032 + Math.random() * 0.02,
+            color: "242, 239, 233"
+          });
+        }
+      }
+
+      // Fum suau i espurnes de flama (Acte II Pas 3)
+      spawnTorchBurst(x, y) {
+        for (let i = 0; i < 3; i++) {
+          this.particles.push({
+            type: "smoke",
+            x: x + (Math.random() - 0.5) * 18,
+            y: y + (Math.random() - 0.5) * 10,
+            vx: (Math.random() - 0.5) * 0.55,
+            vy: -0.6 - Math.random() * 0.85,
+            size: 10 + Math.random() * 16,
+            grow: 0.35,
+            life: 0.85,
+            decay: 0.014 + Math.random() * 0.008,
+            color: "232, 224, 212"
+          });
+        }
+        for (let i = 0; i < 2; i++) {
+          this.particles.push({
+            type: "ember",
+            x: x + (Math.random() - 0.5) * 12,
+            y: y + (Math.random() - 0.5) * 8,
+            vx: (Math.random() - 0.5) * 1.6,
+            vy: -0.8 - Math.random() * 1.6,
+            size: 1.4 + Math.random() * 1.8,
+            life: 1,
+            decay: 0.03 + Math.random() * 0.02,
+            color: Math.random() > 0.4 ? "246, 178, 86" : "217, 107, 39"
+          });
+        }
+      }
+
+      // Espurnes ascendents de carbó binchotan (Acte III)
+      spawnRobataEmber(cx, cy, spreadX, heat) {
+        this.particles.push({
+          type: "ember",
+          x: cx + (Math.random() - 0.5) * spreadX,
+          y: cy + (Math.random() - 0.5) * 28,
+          vx: (Math.random() - 0.5) * 0.8,
+          vy: -(0.7 + heat * 1.6 + Math.random() * 1.1),
+          wobble: Math.random() * Math.PI * 2,
+          size: 1.2 + Math.random() * (1.8 + heat),
+          life: 1,
+          decay: 0.011 + Math.random() * 0.01,
+          color: Math.random() > 0.35 ? "247, 154, 62" : "217, 107, 39"
+        });
+        if (Math.random() < 0.25 + heat * 0.3) {
+          this.particles.push({
+            type: "smoke",
+            x: cx + (Math.random() - 0.5) * (spreadX * 0.8),
+            y: cy - 10,
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: -0.45 - Math.random() * 0.65,
+            size: 14 + Math.random() * 18,
+            grow: 0.28,
+            life: 0.55,
+            decay: 0.008 + Math.random() * 0.006,
+            color: "215, 200, 185"
+          });
+        }
+      }
+
+      // Brillant subtil de cristall (Acte IV) o pols daurada (Revelació)
+      spawnGoldDustBurst(cx, cy, count = 28) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 0.2 + Math.random() * 1.25;
+          this.particles.push({
+            type: "gold",
+            x: cx + (Math.random() - 0.5) * 70,
+            y: cy + (Math.random() - 0.5) * 90,
+            vx: Math.cos(angle) * speed * 0.65,
+            vy: Math.sin(angle) * speed * 0.5 - 0.3,
+            wobble: Math.random() * Math.PI * 2,
+            size: 0.65 + Math.random() * 1.15,
+            life: 1,
+            decay: 0.0065 + Math.random() * 0.0065,
+            color: Math.random() > 0.3 ? "200, 169, 110" : "245, 232, 200"
+          });
+        }
+      }
+
+      _spawnAmbientGoldDust() {
+        this.particles.push({
+          type: "gold",
+          x: Math.random() * this.width,
+          y: this.height + 8,
+          vx: (Math.random() - 0.5) * 0.22,
+          vy: -(0.18 + Math.random() * 0.38),
+          wobble: Math.random() * Math.PI * 2,
+          size: 0.55 + Math.random() * 0.95,
+          life: 1,
+          decay: 0.0038 + Math.random() * 0.0028,
+          color: "200, 169, 110"
+        });
+      }
+
+      _loop() {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.width, this.height);
+
+        if (this.ambientDust && this.particles.length < 48 && Math.random() < 0.14) {
+          this._spawnAmbientGoldDust();
+        }
+
+        // Dibuix de l'estela de la fulla yanagiba
+        if (this.bladeTrail.length > 1) {
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          for (let i = 1; i < this.bladeTrail.length; i++) {
+            const p0 = this.bladeTrail[i - 1];
+            const p1 = this.bladeTrail[i];
+            const ratio = i / this.bladeTrail.length;
+            const alpha = Math.min(p0.life, p1.life) * ratio;
+            if (alpha <= 0.01) continue;
+
+            // Halo exterior daurat
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.strokeStyle = `rgba(200, 169, 110, ${alpha * 0.55})`;
+            ctx.lineWidth = 6.5 * ratio;
+            ctx.stroke();
+
+            // Nucli blanc afilat
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.lineTo(p1.x, p1.y);
+            ctx.strokeStyle = `rgba(255, 252, 245, ${alpha * 0.92})`;
+            ctx.lineWidth = 1.9 * ratio;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        for (let i = this.bladeTrail.length - 1; i >= 0; i--) {
+          this.bladeTrail[i].life -= 0.065;
+          if (this.bladeTrail[i].life <= 0) this.bladeTrail.splice(i, 1);
+        }
+
+        // Actualització i dibuix de partícules
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          if (p.wobble !== undefined) {
+            p.wobble += 0.04;
+            p.x += Math.sin(p.wobble) * 0.25;
+          }
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.decay;
+          if (p.grow) p.size += p.grow;
+
+          if (p.life <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+
+          if (p.type === "smoke") {
+            const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size);
+            grad.addColorStop(0, `rgba(${p.color}, ${p.life * 0.14})`);
+            grad.addColorStop(1, `rgba(${p.color}, 0)`);
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            const alpha = p.type === "gold" ? Math.sin(p.life * Math.PI) * 0.65 : p.life * 0.92;
+            if (p.type === "ember" || p.type === "gold") {
+              const haloR = p.size * (p.type === "gold" ? 3.2 : 2.8);
+              const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
+              glow.addColorStop(0, `rgba(${p.color}, ${Math.max(0, alpha * 0.45)})`);
+              glow.addColorStop(1, `rgba(${p.color}, 0)`);
+              ctx.fillStyle = glow;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.fillStyle = `rgba(${p.color}, ${Math.max(0, alpha)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        requestAnimationFrame(() => this._loop());
+      }
+    }
+
+    /* =========================================================================
+       UTILITATS SVG I UI
+       ========================================================================= */
+    function clientToSvg(svg, clientX, clientY) {
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return { x: 0, y: 0 };
+      const res = pt.matrixTransform(ctm.inverse());
+      return { x: res.x, y: res.y };
+    }
+
+    function svgToClient(svg, x, y) {
+      const pt = svg.createSVGPoint();
+      pt.x = x;
+      pt.y = y;
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+      const res = pt.matrixTransform(ctm);
+      return { x: res.x, y: res.y };
+    }
+
+    function showWhisper(el, text, persist = false) {
+      el.textContent = text;
+      el.classList.add("visible");
+      clearTimeout(el._timer);
+      if (!persist) {
+        el._timer = setTimeout(() => el.classList.remove("visible"), 2600);
+      }
+    }
+
+    function swapInstruction(el, text) {
+      el.classList.add("swapping");
+      setTimeout(() => {
+        el.textContent = text;
+        el.classList.remove("swapping");
+      }, 240);
+    }
+
+    /* =========================================================================
+       MÀQUINA D'ESTATS I CONTROLADORS DE CADA ACTE
+       ========================================================================= */
+    const sound = new SoundEngine();
+    const fx = new ParticleEngine(document.getElementById("fx-canvas"));
+
+    const STATES = ["INTRO", "ACT_CUT", "ACT_NIGIRI", "ACT_ROBATA", "ACT_WINE", "REVEAL"];
+    const sceneEls = {
+      INTRO: document.getElementById("scene-intro"),
+      ACT_CUT: document.getElementById("scene-cut"),
+      ACT_NIGIRI: document.getElementById("scene-nigiri"),
+      ACT_ROBATA: document.getElementById("scene-robata"),
+      ACT_WINE: document.getElementById("scene-wine"),
+      REVEAL: document.getElementById("scene-reveal")
+    };
+
+    const progressRail = document.getElementById("progress-rail");
+    const progressSteps = Array.from(progressRail.querySelectorAll(".progress-step"));
+    const ambientHalo = document.getElementById("ambient-halo");
+    const audioToggleBtn = document.getElementById("audio-toggle");
+    const audioIconOn = document.getElementById("audio-icon-on");
+    const audioIconOff = document.getElementById("audio-icon-off");
+
+    let currentState = "INTRO";
+
+    function setAmbientTheme(state) {
+      const themes = {
+        INTRO:      { color: "rgba(200, 169, 110, 0.085)", scale: "1" },
+        ACT_CUT:    { color: "rgba(139, 38, 38, 0.095)",   scale: "1.05" },
+        ACT_NIGIRI: { color: "rgba(200, 169, 110, 0.085)", scale: "1" },
+        ACT_ROBATA: { color: "rgba(217, 107, 39, 0.09)",   scale: "1.05" },
+        ACT_WINE:   { color: "rgba(139, 38, 38, 0.11)",    scale: "1.02" },
+        REVEAL:     { color: "rgba(200, 169, 110, 0.125)", scale: "1.1" }
+      };
+      const t = themes[state] || themes.INTRO;
+      document.documentElement.style.setProperty("--halo-color", t.color);
+      document.documentElement.style.setProperty("--halo-scale", t.scale);
+    }
+
+    function updateProgressUI(state) {
+      const actMap = { ACT_CUT: 1, ACT_NIGIRI: 2, ACT_ROBATA: 3, ACT_WINE: 4 };
+      const idx = actMap[state] || 0;
+      if (idx === 0) {
+        progressRail.classList.remove("visible");
+      } else {
+        progressRail.classList.add("visible");
+        progressRail.setAttribute("aria-valuenow", String(idx));
+        progressSteps.forEach((stepEl, i) => {
+          const n = i + 1;
+          stepEl.classList.toggle("active", n === idx);
+          stepEl.classList.toggle("done", n < idx);
+        });
+      }
+    }
+
+    function transitionTo(nextState) {
+      if (nextState === currentState) return;
+      sound.stopAllContinuous();
+
+      const prevEl = sceneEls[currentState];
+      const nextEl = sceneEls[nextState];
+
+      if (prevEl) {
+        prevEl.classList.add("leaving");
+        prevEl.classList.remove("active");
+        setTimeout(() => prevEl.classList.remove("leaving"), 900);
+      }
+
+      currentState = nextState;
+      setAmbientTheme(nextState);
+      updateProgressUI(nextState);
+
+      document.body.classList.toggle("allow-scroll", nextState === "REVEAL" && revealAct.isOpened);
+      fx.ambientDust = (nextState === "INTRO" || (nextState === "REVEAL" && revealAct.isOpened));
+
+      if (nextState === "ACT_CUT") cutAct.enter();
+      if (nextState === "ACT_NIGIRI") nigiriAct.enter();
+      if (nextState === "ACT_ROBATA") robataAct.enter();
+      if (nextState === "ACT_WINE") wineAct.enter();
+      if (nextState === "REVEAL") revealAct.enter();
+
+      requestAnimationFrame(() => {
+        if (nextEl) nextEl.classList.add("active");
+      });
+    }
+
+    // Control de so (activar/silenciar)
+    audioToggleBtn.addEventListener("click", () => {
+      sound.init();
+      const willMute = !sound.muted;
+      sound.setMuted(willMute);
+      audioToggleBtn.classList.toggle("muted", willMute);
+      audioIconOn.style.display = willMute ? "none" : "block";
+      audioIconOff.style.display = willMute ? "block" : "none";
+    });
+
+    // Aturar sons continus si la pestanya passa a segon pla
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) sound.stopAllContinuous();
+    });
+
+    /* =========================================================================
+       ESTAT 0: INTRO
+       ========================================================================= */
+    document.getElementById("btn-start").addEventListener("click", () => {
+      sound.init();
+      sound.playBambooTap();
+      fx.spawnGoldDustBurst(window.innerWidth / 2, window.innerHeight * 0.44, 16);
+      transitionTo("ACT_CUT");
+    });
+
+    /* =========================================================================
+       ESTAT 1: ACTE I — EL TALL (SASHIMI + MADURACIÓ JUKUSEI 0→14 DIES)
+       ========================================================================= */
+    const cutAct = (() => {
+      const zone = document.getElementById("cut-zone");
+      const svg = document.getElementById("cut-svg");
+      const instruction = document.getElementById("cut-instruction");
+      const whisper = document.getElementById("cut-whisper");
+      const caption = document.getElementById("cut-caption");
+      const nextBtn = document.getElementById("btn-next-cut");
+      const tunaGroup = document.getElementById("tuna-group");
+      const plateGroup = document.getElementById("sashimi-plate-group");
+      const guide1 = document.getElementById("cut-guide-1");
+      const guide2 = document.getElementById("cut-guide-2");
+      const done1 = document.getElementById("cut-done-1");
+      const done2 = document.getElementById("cut-done-2");
+      const zoneAkami = document.getElementById("zone-akami");
+      const zoneOtoro = document.getElementById("zone-otoro");
+      const lblSekami = document.getElementById("lbl-sekami");
+      const lblSenaka = document.getElementById("lbl-senaka");
+      const lblHaranaka = document.getElementById("lbl-haranaka");
+      const lblHarashimo = document.getElementById("lbl-harashimo");
+
+      const dots = [
+        document.getElementById("cdot-1"),
+        document.getElementById("cdot-2"),
+        document.getElementById("cdot-3")
+      ];
+
+      // Elements del control de maduració (Pas 3: 0 -> 14 dies)
+      const agingControl = document.getElementById("aging-control");
+      const agingTrack = document.getElementById("aging-track");
+      const agingRail = agingTrack.querySelector(".aging-rail");
+      const agingFill = document.getElementById("aging-fill");
+      const agingKnob = document.getElementById("aging-knob");
+      const agingDayReadout = document.getElementById("aging-day-readout");
+      const sliceMaduradaAged = document.getElementById("slice-madurada-aged");
+      const sliceOtoroSheen = document.getElementById("slice-otoro-sheen");
+      const sliceAkamiSheen = document.getElementById("slice-akami-sheen");
+      const plateGarnish = document.getElementById("plate-garnish");
+
+      // Segments guia en coordenades SVG (generosa tolerància perpendicular)
+      const GUIDES = [
+        { x1: 124, y1: 108, x2: 284, y2: 113 }, // Cut 1: Akami
+        { x1: 130, y1: 158, x2: 278, y2: 153 }  // Cut 2: Otoro
+      ];
+
+      let step = 0; // 0 = Akami, 1 = Otoro, 2 = Maduració al plat, 3 = completat
+      let dragging = false;
+      let activePointerId = null;
+      let minProj = 1;
+      let maxProj = 0;
+      let nearHits = 0;
+
+      // Estat de la maduració (0..1 -> 0..14 dies)
+      let agingProgress = 0;
+      let lastDayTick = 0;
+      let draggingAging = false;
+      let agingPointerId = null;
+      let autoCompleteTimer = null;
+
+      function updateDots(activeIdx) {
+        dots.forEach((d, i) => {
+          const n = i + 1;
+          d.classList.toggle("active", n === activeIdx);
+          d.classList.toggle("done", n < activeIdx);
+        });
+      }
+
+      function applyAgingVisuals(p) {
+        const clamped = Math.max(0, Math.min(1, p));
+        agingProgress = clamped;
+        const day = Math.round(clamped * 14);
+        const pct = (clamped * 100).toFixed(2) + "%";
+
+        agingFill.style.width = pct;
+        agingKnob.style.left = pct;
+        agingDayReadout.textContent = day === 1 ? "Dia 1" : `Dia ${day}`;
+        agingDayReadout.classList.toggle("optimal", day >= 12);
+        agingTrack.setAttribute("aria-valuenow", String(day));
+
+        // Metamorfosi real dels 3 talls amb el pas dels dies
+        sliceMaduradaAged.setAttribute("opacity", clamped.toFixed(2));
+        sliceOtoroSheen.setAttribute("opacity", (0.25 + clamped * 0.75).toFixed(2));
+        sliceAkamiSheen.setAttribute("opacity", (0.2 + clamped * 0.8).toFixed(2));
+        plateGarnish.setAttribute("opacity", (0.28 + clamped * 0.72).toFixed(2));
+
+        if (day !== lastDayTick) {
+          lastDayTick = day;
+          if (day > 0) sound.playAgingTick(day);
+        }
+      }
+
+      function reset() {
+        step = 0;
+        dragging = false;
+        activePointerId = null;
+        draggingAging = false;
+        agingPointerId = null;
+        clearTimeout(autoCompleteTimer);
+        lastDayTick = 0;
+
+        tunaGroup.classList.remove("faded");
+        plateGroup.classList.remove("revealed");
+        agingControl.classList.remove("visible");
+        agingTrack.classList.remove("dragging");
+        agingKnob.classList.add("idle");
+        applyAgingVisuals(0);
+
+        guide1.classList.add("active");
+        guide2.classList.remove("active");
+        done1.classList.remove("visible");
+        done2.classList.remove("visible");
+        zoneAkami.setAttribute("opacity", "0.2");
+        zoneOtoro.setAttribute("opacity", "0.08");
+        lblSekami.classList.add("highlight");
+        lblSenaka.classList.add("highlight");
+        lblHaranaka.classList.remove("highlight");
+        lblHarashimo.classList.remove("highlight");
+
+        updateDots(1);
+        instruction.textContent = "Llisca suaument al llarg de la línia del llom (Akami)";
+        instruction.classList.remove("swapping");
+        whisper.classList.remove("visible");
+        caption.classList.remove("visible");
+        nextBtn.classList.remove("visible");
+      }
+
+      function enter() {
+        reset();
+      }
+
+      function projectPointToGuide(pt, g) {
+        const dx = g.x2 - g.x1;
+        const dy = g.y2 - g.y1;
+        const lenSq = dx * dx + dy * dy;
+        const len = Math.sqrt(lenSq);
+        const t = ((pt.x - g.x1) * dx + (pt.y - g.y1) * dy) / lenSq;
+        const clampedT = Math.max(0, Math.min(1, t));
+        const projX = g.x1 + clampedT * dx;
+        const projY = g.y1 + clampedT * dy;
+        const dist = Math.hypot(pt.x - projX, pt.y - projY);
+        return { t: clampedT, dist, len };
+      }
+
+      function completeCurrentCut() {
+        dragging = false;
+        if (step === 0) {
+          step = 1;
+          updateDots(2);
+          guide1.classList.remove("active");
+          done1.classList.add("visible");
+          zoneAkami.setAttribute("opacity", "0.48");
+          zoneOtoro.setAttribute("opacity", "0.24");
+          lblSekami.classList.remove("highlight");
+          lblSenaka.classList.remove("highlight");
+          lblHaranaka.classList.add("highlight");
+          lblHarashimo.classList.add("highlight");
+          sound.playSoftChime(587.33);
+          showWhisper(whisper, "Tall net d'Akami");
+          swapInstruction(instruction, "Ara, un tall suau per la ventresca (Otoro)");
+          setTimeout(() => {
+            if (currentState === "ACT_CUT" && step === 1) {
+              guide2.classList.add("active");
+            }
+          }, 420);
+        } else if (step === 1) {
+          step = 2;
+          updateDots(3);
+          guide2.classList.remove("active");
+          done2.classList.add("visible");
+          zoneOtoro.setAttribute("opacity", "0.52");
+          sound.playSoftChime(698.46);
+          showWhisper(whisper, "Precisió de ganivet yanagiba");
+          swapInstruction(instruction, "Llisca el temps per madurar i reposar els talls");
+
+          setTimeout(() => {
+            if (currentState !== "ACT_CUT" || step !== 2) return;
+            tunaGroup.classList.add("faded");
+            whisper.classList.remove("visible");
+            setTimeout(() => {
+              if (currentState !== "ACT_CUT" || step !== 2) return;
+              plateGroup.classList.add("revealed");
+              setTimeout(() => {
+                if (currentState === "ACT_CUT" && step === 2) {
+                  agingControl.classList.add("visible");
+                }
+              }, 350);
+            }, 420);
+          }, 680);
+        }
+      }
+
+      function completeAging() {
+        if (step !== 2) return;
+        step = 3;
+        draggingAging = false;
+        agingPointerId = null;
+        clearTimeout(autoCompleteTimer);
+        agingTrack.classList.remove("dragging");
+        updateDots(4);
+
+        const finalDay = Math.max(10, Math.round(agingProgress * 14));
+        applyAgingVisuals(Math.max(agingProgress, 0.88));
+
+        sound.playSoftChime(659.25);
+        setTimeout(() => {
+          if (currentState === "ACT_CUT") sound.playSoftChime(987.77);
+        }, 160);
+
+        const c = svgToClient(svg, 210, 130);
+        fx.spawnGoldDustBurst(c.x, c.y, 20);
+
+        showWhisper(
+          whisper,
+          finalDay >= 12
+            ? `${finalDay} dies de maduració — Umami en plenitud`
+            : `${finalDay} dies de repòs — Maduració suau i delicada`,
+          true
+        );
+        swapInstruction(instruction, "La trilogia descansa al seu punt òptim d'umami");
+
+        setTimeout(() => {
+          if (currentState !== "ACT_CUT") return;
+          agingControl.classList.remove("visible");
+          caption.classList.add("visible");
+          setTimeout(() => {
+            if (currentState === "ACT_CUT") nextBtn.classList.add("visible");
+          }, 950);
+        }, 420);
+      }
+
+      function updateAgingFromClientX(clientX) {
+        const rect = (agingRail || agingTrack).getBoundingClientRect();
+        if (!rect.width) return;
+        const p = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        applyAgingVisuals(p);
+        const day = Math.round(p * 14);
+        clearTimeout(autoCompleteTimer);
+        if (day >= 14) {
+          autoCompleteTimer = setTimeout(() => {
+            if (currentState === "ACT_CUT" && step === 2) completeAging();
+          }, 260);
+        }
+      }
+
+      // Interacció del lliscador de maduració (Pas 3)
+      agingTrack.addEventListener("pointerdown", (e) => {
+        if (currentState !== "ACT_CUT" || step !== 2) return;
+        e.stopPropagation();
+        sound.init();
+        draggingAging = true;
+        agingPointerId = e.pointerId;
+        agingKnob.classList.remove("idle");
+        agingTrack.classList.add("dragging");
+        try { agingTrack.setPointerCapture(e.pointerId); } catch (_) {}
+        updateAgingFromClientX(e.clientX);
+      });
+
+      agingTrack.addEventListener("pointermove", (e) => {
+        if (!draggingAging || e.pointerId !== agingPointerId || step !== 2) return;
+        e.stopPropagation();
+        updateAgingFromClientX(e.clientX);
+      });
+
+      function endAgingDrag(e) {
+        if (!draggingAging || (e && e.pointerId !== agingPointerId)) return;
+        draggingAging = false;
+        agingPointerId = null;
+        agingTrack.classList.remove("dragging");
+        if (step !== 2) return;
+
+        const day = Math.round(agingProgress * 14);
+        if (day >= 10) {
+          completeAging();
+        } else if (day > 0) {
+          showWhisper(whisper, "Deixa-la reposar uns dies més per despertar l'umami");
+        }
+      }
+
+      agingTrack.addEventListener("pointerup", endAgingDrag);
+      agingTrack.addEventListener("pointercancel", endAgingDrag);
+
+      agingTrack.addEventListener("keydown", (e) => {
+        if (currentState !== "ACT_CUT" || step !== 2) return;
+        if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+          e.preventDefault();
+          sound.init();
+          agingKnob.classList.remove("idle");
+          applyAgingVisuals(Math.min(1, agingProgress + 1 / 14));
+          if (Math.round(agingProgress * 14) >= 14) completeAging();
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+          e.preventDefault();
+          applyAgingVisuals(Math.max(0, agingProgress - 1 / 14));
+        }
+      });
+
+      // Interacció dels 2 talls sobre la tonyina (Passos 1 i 2)
+      zone.addEventListener("pointerdown", (e) => {
+        if (currentState !== "ACT_CUT" || step >= 2) return;
+        sound.init();
+        dragging = true;
+        activePointerId = e.pointerId;
+        try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+        minProj = 1;
+        maxProj = 0;
+        nearHits = 0;
+        fx.addBladePoint(e.clientX, e.clientY);
+        handleMove(e.clientX, e.clientY, true);
+      });
+
+      function handleMove(clientX, clientY, isStart = false) {
+        const pt = clientToSvg(svg, clientX, clientY);
+        const g = GUIDES[step];
+        if (!g) return;
+        const { t, dist } = projectPointToGuide(pt, g);
+        // Tolerància generosa (54 unitats SVG) per a dits en mòbil
+        if (dist <= 54) {
+          minProj = Math.min(minProj, t);
+          maxProj = Math.max(maxProj, t);
+          nearHits++;
+          if (!isStart && nearHits >= 2) sound.playKnifeSwish(1);
+          if (maxProj - minProj >= 0.54 && nearHits >= 3) {
+            completeCurrentCut();
+          }
+        }
+      }
+
+      zone.addEventListener("pointermove", (e) => {
+        if (!dragging || e.pointerId !== activePointerId || step >= 2) return;
+        fx.addBladePoint(e.clientX, e.clientY);
+        handleMove(e.clientX, e.clientY, false);
+      });
+
+      function endDrag(e) {
+        if (!dragging || (e && e.pointerId !== activePointerId)) return;
+        dragging = false;
+        activePointerId = null;
+        if (step < 2) {
+          if (maxProj - minProj >= 0.42 && nearHits >= 2) {
+            // Indulgent: si ha cobert bona part del traç, completa igualment
+            completeCurrentCut();
+          } else if (nearHits > 0) {
+            showWhisper(whisper, "Llisca d'un extrem a l'altre de la línia");
+          }
+        }
+      }
+
+      zone.addEventListener("pointerup", endDrag);
+      zone.addEventListener("pointercancel", endDrag);
+
+      nextBtn.addEventListener("click", () => {
+        sound.playBambooTap();
+        transitionTo("ACT_NIGIRI");
+      });
+
+      return { enter, reset };
+    })();
+
+    /* =========================================================================
+       ESTAT 2: ACTE II — LA BARRA (EL NIGIRI: 3 MICRO-PASSOS)
+       ========================================================================= */
+    const nigiriAct = (() => {
+      const zone = document.getElementById("nigiri-zone");
+      const svg = document.getElementById("nigiri-svg");
+      const instruction = document.getElementById("nigiri-instruction");
+      const whisper = document.getElementById("nigiri-whisper");
+      const caption = document.getElementById("nigiri-caption");
+      const nextBtn = document.getElementById("btn-next-nigiri");
+
+      const dots = [
+        document.getElementById("ndot-1"),
+        document.getElementById("ndot-2"),
+        document.getElementById("ndot-3")
+      ];
+
+      const shariGrainsGroup = document.getElementById("shari-grains");
+      const shariCore = document.getElementById("shari-core");
+      const shariRingUI = document.getElementById("shari-ring-ui");
+      const shariContractRing = document.getElementById("shari-contract-ring");
+      const shariHoldHint = document.getElementById("shari-hold-hint");
+      const shariMagnetHalo = document.getElementById("shari-magnet-halo");
+
+      const wagyuTrayHint = document.getElementById("wagyu-tray-hint");
+      const wagyuPiece = document.getElementById("wagyu-piece");
+      const wagyuSearRect = document.getElementById("wagyu-sear-rect");
+      const wagyuGarnish = document.getElementById("wagyu-garnish");
+      const torchGuideUI = document.getElementById("torch-guide-ui");
+
+      // Generar 24 grans d'arròs orgànics amb posició dispersa -> posició compactada oval
+      const GRAINS = [
+        { lx: -56, ly: -18, tx: -38, ty: -9,  r: -22 },
+        { lx: -34, ly: -28, tx: -22, ty: -14, r: 12 },
+        { lx: -6,  ly: -31, tx: -2,  ty: -16, r: -8 },
+        { lx: 26,  ly: -27, tx: 18,  ty: -14, r: 18 },
+        { lx: 54,  ly: -16, tx: 36,  ty: -9,  r: 26 },
+        { lx: -62, ly: 4,   tx: -44, ty: 1,   r: 8 },
+        { lx: -40, ly: -6,  tx: -28, ty: -2,  r: -14 },
+        { lx: -16, ly: -10, tx: -11, ty: -5,  r: 6 },
+        { lx: 12,  ly: -9,  tx: 9,   ty: -5,  r: -10 },
+        { lx: 38,  ly: -5,  tx: 26,  ty: -2,  r: 14 },
+        { lx: 62,  ly: 5,   tx: 44,  ty: 1,   r: -12 },
+        { lx: -52, ly: 22,  tx: -34, ty: 10,  r: 20 },
+        { lx: -24, ly: 27,  tx: -16, ty: 13,  r: -12 },
+        { lx: 4,   ly: 30,  tx: 2,   ty: 15,  r: 4 },
+        { lx: 32,  ly: 26,  tx: 20,  ty: 13,  r: -18 },
+        { lx: 54,  ly: 20,  tx: 35,  ty: 9,   r: -24 },
+        { lx: -30, ly: 10,  tx: -22, ty: 5,   r: 15 },
+        { lx: -6,  ly: 10,  tx: -5,  ty: 5,   r: -5 },
+        { lx: 18,  ly: 10,  tx: 13,  ty: 5,   r: 10 },
+        { lx: -44, ly: 13,  tx: -31, ty: 6,   r: -18 },
+        { lx: 44,  ly: 12,  tx: 31,  ty: 6,   r: 16 },
+        { lx: 0,   ly: 0,   tx: 0,   ty: 0,   r: 3 }
+      ];
+
+      const grainEls = GRAINS.map((g) => {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", "ellipse");
+        el.setAttribute("rx", "9.5");
+        el.setAttribute("ry", "4.8");
+        el.setAttribute("fill", "#F4EFE6");
+        el.setAttribute("fill-opacity", "0.86");
+        el.setAttribute("stroke", "#D5CCB9");
+        el.setAttribute("stroke-width", "0.6");
+        shariGrainsGroup.appendChild(el);
+        return el;
+      });
+
+      function renderShariMorph(t) {
+        const c = Math.max(0, Math.min(1, t));
+        GRAINS.forEach((g, i) => {
+          const x = g.lx + (g.tx - g.lx) * c;
+          const y = g.ly + (g.ty - g.ly) * c;
+          grainEls[i].setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${g.r})`);
+        });
+        shariCore.setAttribute("opacity", (0.35 + c * 0.62).toFixed(2));
+        shariCore.setAttribute("rx", (64 - c * 10).toFixed(1));
+        shariCore.setAttribute("ry", (31 - c * 7).toFixed(1));
+      }
+
+      const SHARI_CENTER = { x: 190, y: 166 };
+      const WAGYU_HOME = { x: 190, y: 333 };
+
+      let subStep = 1; // 1 = Shari, 2 = Drag Wagyu, 3 = Torch Swipe, 4 = Done
+      let holdingShari = false;
+      let ringRadius = 108;
+      let shariRaf = null;
+      let lastTs = 0;
+
+      // Drag Wagyu
+      let draggingWagyu = false;
+      let dragPointerId = null;
+      let wagyuPos = { x: WAGYU_HOME.x, y: WAGYU_HOME.y };
+      let dragOffset = { x: 0, y: 0 };
+
+      // Torch swipe
+      let swipingTorch = false;
+      let torchPointerId = null;
+      let searMinX = 80;
+      let searMaxX = -80;
+      let searProgress = 0;
+
+      function updateDots(activeIdx) {
+        dots.forEach((d, i) => {
+          const n = i + 1;
+          d.classList.toggle("active", n === activeIdx);
+          d.classList.toggle("done", n < activeIdx);
+        });
+      }
+
+      function setWagyuTransform(x, y, scale = 1) {
+        wagyuPos.x = x;
+        wagyuPos.y = y;
+        wagyuPiece.setAttribute("transform", `translate(${x.toFixed(1)}, ${y.toFixed(1)}) scale(${scale.toFixed(3)})`);
+      }
+
+      function reset() {
+        subStep = 1;
+        holdingShari = false;
+        draggingWagyu = false;
+        swipingTorch = false;
+        if (shariRaf) cancelAnimationFrame(shariRaf);
+        ringRadius = 108;
+        searProgress = 0;
+        searMinX = 80;
+        searMaxX = -80;
+
+        renderShariMorph(0);
+        shariContractRing.setAttribute("r", "108");
+        shariContractRing.setAttribute("stroke", "#C8A96E");
+        shariRingUI.style.opacity = "1";
+        shariHoldHint.style.opacity = "0.78";
+        shariMagnetHalo.style.opacity = "0";
+
+        wagyuTrayHint.style.opacity = "0";
+        wagyuPiece.setAttribute("opacity", "0");
+        wagyuPiece.setAttribute("pointer-events", "none");
+        setWagyuTransform(WAGYU_HOME.x, WAGYU_HOME.y, 1);
+        wagyuSearRect.setAttribute("x", "-90");
+        wagyuSearRect.setAttribute("width", "0");
+        wagyuGarnish.style.opacity = "0";
+        torchGuideUI.style.opacity = "0";
+
+        updateDots(1);
+        instruction.textContent = "Mantén premut per moldejar el shari i deixa anar dins la franja";
+        instruction.classList.remove("swapping");
+        whisper.classList.remove("visible");
+        caption.classList.remove("visible");
+        nextBtn.classList.remove("visible");
+      }
+
+      function enter() {
+        reset();
+      }
+
+      function animateShari(ts) {
+        if (!holdingShari || subStep !== 1) return;
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        ringRadius = Math.max(40, ringRadius - dt * 26);
+        shariContractRing.setAttribute("r", ringRadius.toFixed(1));
+
+        // Morfologia de l'arròs sincronitzada amb la contracció
+        const progress = (108 - ringRadius) / (108 - 65);
+        renderShariMorph(Math.min(1, progress));
+
+        // Destacar daurat lluminós dins la franja ideal (55..75)
+        if (ringRadius <= 75 && ringRadius >= 54) {
+          shariContractRing.setAttribute("stroke", "#F5E2B8");
+        } else {
+          shariContractRing.setAttribute("stroke", "#C8A96E");
+        }
+
+        shariRaf = requestAnimationFrame(animateShari);
+      }
+
+      function finishShariStep() {
+        holdingShari = false;
+        sound.stopShariPress();
+        if (shariRaf) cancelAnimationFrame(shariRaf);
+
+        // Sempre avança amb fluïdesa (Omotenashi), adaptant el missatge segons la precisió
+        if (ringRadius > 86) {
+          // Només un toc accidental molt curt: convida suaument a mantenir una mica més
+          ringRadius = 108;
+          shariContractRing.setAttribute("r", "108");
+          renderShariMorph(0);
+          shariHoldHint.style.opacity = "0.78";
+          showWhisper(whisper, "Mantén premut un instant per donar forma al shari");
+          return;
+        }
+
+        if (ringRadius >= 54 && ringRadius <= 77) {
+          showWhisper(whisper, "Shari airejat, equilibri perfecte");
+        } else if (ringRadius < 54) {
+          showWhisper(whisper, "Premsat ferm, bona base");
+        } else {
+          showWhisper(whisper, "Textura suau, a punt per a la peça");
+        }
+
+        renderShariMorph(1);
+        sound.playSoftChime(523.25);
+        shariRingUI.style.opacity = "0";
+        subStep = 2;
+        updateDots(2);
+        swapInstruction(instruction, "Arrossega la làmina de Wagyu sobre l'arròs");
+
+        setTimeout(() => {
+          if (currentState !== "ACT_NIGIRI" || subStep !== 2) return;
+          wagyuTrayHint.style.opacity = "1";
+          wagyuPiece.setAttribute("opacity", "1");
+          wagyuPiece.setAttribute("pointer-events", "auto");
+        }, 420);
+      }
+
+      function snapWagyuToShari() {
+        draggingWagyu = false;
+        wagyuPiece.classList.remove("dragging");
+        shariMagnetHalo.style.opacity = "0";
+        wagyuTrayHint.style.opacity = "0";
+
+        // Animació suau d'imantació fins al centre del shari
+        const startX = wagyuPos.x;
+        const startY = wagyuPos.y;
+        const t0 = performance.now();
+        const dur = 340;
+        function stepSnap(now) {
+          const p = Math.min(1, (now - t0) / dur);
+          const ease = 1 - Math.pow(1 - p, 3);
+          const x = startX + (SHARI_CENTER.x - startX) * ease;
+          const y = startY + (SHARI_CENTER.y - 5 - startY) * ease;
+          setWagyuTransform(x, y, 1 - 0.03 * ease);
+          if (p < 1) {
+            requestAnimationFrame(stepSnap);
+          } else {
+            sound.playSoftPlace();
+            subStep = 3;
+            updateDots(3);
+            showWhisper(whisper, "Wagyu assentat amb delicadesa");
+            swapInstruction(instruction, "Llisca horitzontalment sobre la peça per passar la flama");
+            setTimeout(() => {
+              if (currentState === "ACT_NIGIRI" && subStep === 3) {
+                torchGuideUI.style.opacity = "1";
+              }
+            }, 380);
+          }
+        }
+        requestAnimationFrame(stepSnap);
+      }
+
+      function returnWagyuHome() {
+        const startX = wagyuPos.x;
+        const startY = wagyuPos.y;
+        const t0 = performance.now();
+        const dur = 320;
+        function stepBack(now) {
+          const p = Math.min(1, (now - t0) / dur);
+          const ease = 1 - Math.pow(1 - p, 3);
+          setWagyuTransform(
+            startX + (WAGYU_HOME.x - startX) * ease,
+            startY + (WAGYU_HOME.y - startY) * ease,
+            1
+          );
+          if (p < 1) requestAnimationFrame(stepBack);
+        }
+        requestAnimationFrame(stepBack);
+      }
+
+      function finishTorchStep() {
+        swipingTorch = false;
+        subStep = 4;
+        torchGuideUI.style.opacity = "0";
+        wagyuSearRect.setAttribute("x", "-90");
+        wagyuSearRect.setAttribute("width", "180");
+        wagyuGarnish.style.opacity = "1";
+        updateDots(4);
+
+        sound.playSoftChime(783.99);
+        const c = svgToClient(svg, SHARI_CENTER.x, SHARI_CENTER.y);
+        fx.spawnGoldDustBurst(c.x, c.y, 18);
+
+        swapInstruction(instruction, "El greix del Wagyu brilla a l'instant just");
+        whisper.classList.remove("visible");
+
+        setTimeout(() => {
+          if (currentState !== "ACT_NIGIRI") return;
+          caption.classList.add("visible");
+          setTimeout(() => {
+            if (currentState === "ACT_NIGIRI") nextBtn.classList.add("visible");
+          }, 1150);
+        }, 420);
+      }
+
+      // Gestió unificada de Pointer Events per als 3 micro-passos
+      zone.addEventListener("pointerdown", (e) => {
+        if (currentState !== "ACT_NIGIRI") return;
+        sound.init();
+
+        if (subStep === 1) {
+          holdingShari = true;
+          lastTs = 0;
+          shariHoldHint.style.opacity = "0";
+          sound.startShariPress();
+          try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+          shariRaf = requestAnimationFrame(animateShari);
+        } else if (subStep === 2) {
+          const pt = clientToSvg(svg, e.clientX, e.clientY);
+          const distToWagyu = Math.hypot(pt.x - wagyuPos.x, pt.y - wagyuPos.y);
+          if (distToWagyu <= 98) {
+            draggingWagyu = true;
+            dragPointerId = e.pointerId;
+            dragOffset.x = wagyuPos.x - pt.x;
+            dragOffset.y = wagyuPos.y - pt.y;
+            wagyuPiece.classList.add("dragging");
+            shariMagnetHalo.style.opacity = "0.7";
+            try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        } else if (subStep === 3) {
+          swipingTorch = true;
+          torchPointerId = e.pointerId;
+          try { zone.setPointerCapture(e.pointerId); } catch (_) {}
+          handleTorchMove(e.clientX, e.clientY);
+        }
+      });
+
+      function handleTorchMove(clientX, clientY) {
+        const pt = clientToSvg(svg, clientX, clientY);
+        // Comprovar si el dit passa a prop del nigiri
+        if (Math.abs(pt.y - SHARI_CENTER.y) <= 72 && pt.x >= 80 && pt.x <= 300) {
+          const localX = Math.max(-85, Math.min(85, pt.x - SHARI_CENTER.x));
+          searMinX = Math.min(searMinX, localX);
+          searMaxX = Math.max(searMaxX, localX);
+          const span = Math.max(0, searMaxX - searMinX);
+          searProgress = Math.max(searProgress, span / 128);
+
+          // Actualitzar la màscara de torrat en temps real
+          const rectX = Math.max(-90, searMinX - 18);
+          const rectW = Math.min(180, span + 38);
+          wagyuSearRect.setAttribute("x", rectX.toFixed(1));
+          wagyuSearRect.setAttribute("width", rectW.toFixed(1));
+
+          fx.spawnTorchBurst(clientX, clientY);
+          sound.playFlameWhoosh();
+
+          if (searProgress >= 0.72) {
+            finishTorchStep();
+          }
+        }
+      }
+
+      zone.addEventListener("pointermove", (e) => {
+        if (currentState !== "ACT_NIGIRI") return;
+        if (subStep === 2 && draggingWagyu && e.pointerId === dragPointerId) {
+          const pt = clientToSvg(svg, e.clientX, e.clientY);
+          let nx = pt.x + dragOffset.x;
+          let ny = pt.y + dragOffset.y;
+          // Imantació suau en acostar-se al shari
+          const dist = Math.hypot(nx - SHARI_CENTER.x, ny - SHARI_CENTER.y);
+          if (dist < 85) {
+            const pull = (1 - dist / 85) * 0.48;
+            nx = nx + (SHARI_CENTER.x - nx) * pull;
+            ny = ny + (SHARI_CENTER.y - ny) * pull;
+            shariMagnetHalo.style.opacity = "1";
+          } else {
+            shariMagnetHalo.style.opacity = "0.55";
+          }
+          setWagyuTransform(nx, ny, 1.03);
+        } else if (subStep === 3 && swipingTorch && e.pointerId === torchPointerId) {
+          handleTorchMove(e.clientX, e.clientY);
+        }
+      });
+
+      function endInteraction(e) {
+        if (currentState !== "ACT_NIGIRI") return;
+        if (subStep === 1 && holdingShari) {
+          finishShariStep();
+        } else if (subStep === 2 && draggingWagyu && (!e || e.pointerId === dragPointerId)) {
+          draggingWagyu = false;
+          wagyuPiece.classList.remove("dragging");
+          const dist = Math.hypot(wagyuPos.x - SHARI_CENTER.x, wagyuPos.y - SHARI_CENTER.y);
+          if (dist < 105) {
+            snapWagyuToShari();
+          } else {
+            shariMagnetHalo.style.opacity = "0";
+            returnWagyuHome();
+            showWhisper(whisper, "Acosta el Wagyu fins damunt l'arròs");
+          }
+        } else if (subStep === 3 && swipingTorch && (!e || e.pointerId === torchPointerId)) {
+          swipingTorch = false;
+          if (searProgress >= 0.48) {
+            finishTorchStep();
+          } else if (searProgress > 0.05) {
+            showWhisper(whisper, "Passa la flama d'un costat a l'altre");
+          }
+        }
+      }
+
+      zone.addEventListener("pointerup", endInteraction);
+      zone.addEventListener("pointercancel", endInteraction);
+
+      nextBtn.addEventListener("click", () => {
+        sound.playBambooTap();
+        transitionTo("ACT_ROBATA");
+      });
+
+      return { enter, reset };
+    })();
+
+    /* =========================================================================
+       ESTAT 3: ACTE III — LA ROBATA (EL FOC)
+       ========================================================================= */
+    const robataAct = (() => {
+      const zone = document.getElementById("robata-zone");
+      const svg = document.getElementById("robata-svg");
+      const holdBtn = document.getElementById("robata-hold-btn");
+      const instruction = document.getElementById("robata-instruction");
+      const whisper = document.getElementById("robata-whisper");
+      const caption = document.getElementById("robata-caption");
+      const nextBtn = document.getElementById("btn-next-robata");
+
+      const tempArcFill = document.getElementById("temp-arc-fill");
+      const tempArcDot = document.getElementById("temp-arc-dot");
+      const emberGlowLayer = document.getElementById("ember-glow-layer");
+      const binchotanHot = document.getElementById("binchotan-hot");
+      const grateEmberSheen = document.getElementById("grate-ember-sheen");
+      const codGlazeLayer = document.getElementById("cod-glaze-layer");
+
+      const ARC_LEN = 336.5; // Longitud aproximada de l'arc de 116° amb r=166
+      let actualArcLen = ARC_LEN;
+      let heat = 0; // 0 .. 1
+      let holding = false;
+      let completed = false;
+      let rafId = null;
+      let lastTs = 0;
+
+      function updateVisuals(h) {
+        const clamped = Math.max(0, Math.min(1, h));
+        tempArcFill.style.strokeDasharray = `${actualArcLen}`;
+        tempArcFill.style.strokeDashoffset = `${actualArcLen * (1 - clamped)}`;
+
+        // Posicionar el punt lluminós al llarg de l'arc
+        try {
+          const pt = tempArcFill.getPointAtLength(actualArcLen * clamped);
+          tempArcDot.setAttribute("cx", pt.x.toFixed(1));
+          tempArcDot.setAttribute("cy", pt.y.toFixed(1));
+          tempArcDot.setAttribute("stroke", clamped > 0.15 ? "#D96B27" : "#C8A96E");
+        } catch (_) {}
+
+        emberGlowLayer.setAttribute("opacity", (0.08 + clamped * 0.88).toFixed(2));
+        binchotanHot.setAttribute("opacity", (0.08 + clamped * 0.92).toFixed(2));
+        grateEmberSheen.setAttribute("opacity", (0.1 + clamped * 0.65).toFixed(2));
+        // El bacallà agafa el daurat lacat progressivament i el manté (no es des-cuina!)
+        const currentGlaze = parseFloat(codGlazeLayer.getAttribute("opacity") || "0");
+        const targetGlaze = Math.min(1, clamped * 1.12);
+        if (targetGlaze > currentGlaze) {
+          codGlazeLayer.setAttribute("opacity", targetGlaze.toFixed(2));
+        }
+
+        // Escalfar l'halo ambiental del fons
+        if (currentState === "ACT_ROBATA") {
+          const alpha = (0.08 + clamped * 0.16).toFixed(3);
+          document.documentElement.style.setProperty("--halo-color", `rgba(217, 107, 39, ${alpha})`);
+        }
+      }
+
+      function reset() {
+        holding = false;
+        completed = false;
+        heat = 0;
+        if (rafId) cancelAnimationFrame(rafId);
+        try {
+          actualArcLen = tempArcFill.getTotalLength() || ARC_LEN;
+        } catch (_) {
+          actualArcLen = ARC_LEN;
+        }
+        codGlazeLayer.setAttribute("opacity", "0");
+        updateVisuals(0);
+        holdBtn.classList.remove("hidden", "pressing", "pressing-ember");
+        instruction.textContent = "Mantén premut per avivar la brasa fins al punt de caramel·lització";
+        instruction.classList.remove("swapping");
+        whisper.classList.remove("visible");
+        caption.classList.remove("visible");
+        nextBtn.classList.remove("visible");
+      }
+
+      function enter() {
+        reset();
+      }
+
+      function completeRobata(overSmoked = false) {
+        if (completed) return;
+        completed = true;
+        holding = false;
+        holdBtn.classList.remove("pressing", "pressing-ember");
+        holdBtn.classList.add("hidden");
+        sound.stopEmberCrackle();
+        sound.playSoftChime(587.33);
+
+        codGlazeLayer.setAttribute("opacity", "1");
+        showWhisper(whisper, overSmoked ? "Toc extra fumat del xef" : "Caramel·lització exacta", true);
+        swapInstruction(instruction, "Les brases s'apaivaguen lentament");
+
+        // Apaivagar suaument les brases fins a un caliu tranquil
+        const startHeat = heat;
+        const t0 = performance.now();
+        function coolDown(now) {
+          const p = Math.min(1, (now - t0) / 1400);
+          const ease = 1 - Math.pow(1 - p, 3);
+          const emberLevel = startHeat * (1 - 0.68 * ease);
+          emberGlowLayer.setAttribute("opacity", (0.14 + emberLevel * 0.5).toFixed(2));
+          binchotanHot.setAttribute("opacity", (0.18 + emberLevel * 0.5).toFixed(2));
+          grateEmberSheen.setAttribute("opacity", (0.12 + emberLevel * 0.35).toFixed(2));
+          if (p < 1 && currentState === "ACT_ROBATA") {
+            requestAnimationFrame(coolDown);
+          }
+        }
+        requestAnimationFrame(coolDown);
+
+        setTimeout(() => {
+          if (currentState !== "ACT_ROBATA") return;
+          caption.classList.add("visible");
+          setTimeout(() => {
+            if (currentState === "ACT_ROBATA") nextBtn.classList.add("visible");
+          }, 1150);
+        }, 520);
+      }
+
+      function loop(ts) {
+        if (completed || currentState !== "ACT_ROBATA") return;
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (holding) {
+          heat = Math.min(1, heat + dt * 0.24);
+          updateVisuals(heat);
+          sound.updateEmberHeat(heat);
+
+          // Espurnes ascendents des de la graella
+          if (Math.random() < 0.28 + heat * 0.52) {
+            const center = svgToClient(svg, 190, 224);
+            fx.spawnRobataEmber(center.x, center.y, 180, heat);
+          }
+
+          // Topall indulgent: mai es crema ni falla
+          if (heat >= 0.99) {
+            completeRobata(true);
+            return;
+          }
+          rafId = requestAnimationFrame(loop);
+        } else if (heat > 0.01) {
+          // Refredament molt suau si l'usuari deixa anar aviat
+          heat = Math.max(0, heat - dt * 0.14);
+          updateVisuals(heat);
+          rafId = requestAnimationFrame(loop);
+        }
+      }
+
+      function startHold(e) {
+        if (currentState !== "ACT_ROBATA" || completed) return;
+        e.preventDefault();
+        sound.init();
+        holding = true;
+        lastTs = 0;
+        holdBtn.classList.add("pressing", "pressing-ember");
+        sound.startEmberCrackle();
+        sound.updateEmberHeat(heat);
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function stopHold() {
+        if (!holding || completed) return;
+        holding = false;
+        holdBtn.classList.remove("pressing", "pressing-ember");
+        sound.stopEmberCrackle();
+
+        // Zona daurada indulgent (0.58 .. 0.89), i per sobre (> 0.89) "Toc extra fumat del xef"
+        if (heat >= 0.58) {
+          completeRobata(heat > 0.89);
+        } else {
+          showWhisper(whisper, "Una mica més de brasa per daurar el miso");
+          lastTs = 0;
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(loop);
+        }
+      }
+
+      holdBtn.addEventListener("pointerdown", startHold);
+      zone.addEventListener("pointerdown", startHold);
+      window.addEventListener("pointerup", stopHold);
+      window.addEventListener("pointercancel", stopHold);
+
+      nextBtn.addEventListener("click", () => {
+        sound.playBambooTap();
+        transitionTo("ACT_WINE");
+      });
+
+      return { enter, reset };
+    })();
+
+    /* =========================================================================
+       ESTAT 4: ACTE IV — EL MARIDATGE (LA COPA)
+       ========================================================================= */
+    const wineAct = (() => {
+      const zone = document.getElementById("wine-zone");
+      const svg = document.getElementById("wine-svg");
+      const holdBtn = document.getElementById("wine-hold-btn");
+      const instruction = document.getElementById("wine-instruction");
+      const whisper = document.getElementById("wine-whisper");
+      const caption = document.getElementById("wine-caption");
+      const nextBtn = document.getElementById("btn-next-wine");
+
+      const bottleEl = document.getElementById("wine-bottle");
+      const streamEl = document.getElementById("wine-stream");
+      const streamHiEl = document.getElementById("wine-stream-highlight");
+      const liquidPath = document.getElementById("wine-liquid-path");
+      const meniscusPath = document.getElementById("wine-meniscus-path");
+      const targetMark = document.getElementById("wine-target-mark");
+      const glassSheen = document.getElementById("glass-sheen");
+
+      // Geometria de la copa (y=288 fons del calze, y=154 vora superior; ideal y=240 => level≈0.36)
+      const BOWL_BOTTOM = 289;
+      const BOWL_TOP = 156;
+      const PIVOT = { x: 312, y: 86 };
+      const BOTTLE_REST_DEG = -24;
+      const BOTTLE_POUR_DEG = -71;
+      const MAX_SAFE_LEVEL = 0.56; // Mai vessa
+
+      let level = 0;        // 0 .. MAX_SAFE_LEVEL
+      let bottleDeg = BOTTLE_REST_DEG;
+      let pouring = false;
+      let completed = false;
+      let wavePhase = 0;
+      let waveAmp = 0;
+      let rafId = null;
+      let lastTs = 0;
+
+      // Calcula la boca exacta de l'ampolla a partir de la rotació
+      function getSpoutPoint(deg) {
+        const rad = (deg * Math.PI) / 180;
+        // La boca de l'ampolla és a (0, -120) en coordenades locals
+        const lx = 0;
+        const ly = -120;
+        return {
+          x: PIVOT.x + lx * Math.cos(rad) - ly * Math.sin(rad),
+          y: PIVOT.y + lx * Math.sin(rad) + ly * Math.cos(rad)
+        };
+      }
+
+      function renderWineWave(surfaceY, amp, phase) {
+        if (level <= 0.002) {
+          liquidPath.setAttribute("d", "M 110,300 L 260,300 L 260,305 L 110,305 Z");
+          meniscusPath.setAttribute("d", "");
+          return;
+        }
+        const xStart = 120;
+        const xEnd = 248;
+        const steps = 22;
+        let topPts = "";
+        for (let i = 0; i <= steps; i++) {
+          const x = xStart + ((xEnd - xStart) * i) / steps;
+          const y =
+            surfaceY +
+            Math.sin(x * 0.068 + phase) * amp +
+            Math.sin(x * 0.115 - phase * 1.35) * (amp * 0.35);
+          topPts += (i === 0 ? `M ${x.toFixed(1)},${y.toFixed(1)}` : ` L ${x.toFixed(1)},${y.toFixed(1)}`);
+        }
+        liquidPath.setAttribute("d", `${topPts} L ${xEnd},300 L ${xStart},300 Z`);
+        meniscusPath.setAttribute("d", topPts);
+      }
+
+      function renderFrame(ts) {
+        if (currentState !== "ACT_WINE") return;
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        const targetDeg = pouring && !completed ? BOTTLE_POUR_DEG : BOTTLE_REST_DEG;
+        bottleDeg += (targetDeg - bottleDeg) * Math.min(1, dt * 8.5);
+        bottleEl.setAttribute("transform", `translate(${PIVOT.x}, ${PIVOT.y}) rotate(${bottleDeg.toFixed(2)})`);
+
+        const isFlowing = pouring && !completed && bottleDeg < -54;
+        if (isFlowing) {
+          level = Math.min(MAX_SAFE_LEVEL, level + dt * 0.145);
+          sound.updateWineLevel(level / MAX_SAFE_LEVEL);
+          if (level >= MAX_SAFE_LEVEL) {
+            completeWine(true);
+          }
+        }
+
+        const surfaceY = BOWL_BOTTOM - level * (BOWL_BOTTOM - BOWL_TOP);
+
+        // Actualitzar el raig fi de vi connectat exactament a la boca de l'ampolla
+        if (isFlowing) {
+          const spout = getSpoutPoint(bottleDeg);
+          const ctrlX = (spout.x + 184) * 0.5 - 6;
+          const ctrlY = spout.y + 18;
+          const streamD = `M ${spout.x.toFixed(1)},${spout.y.toFixed(1)} Q ${ctrlX.toFixed(1)},${ctrlY.toFixed(1)} 184,${(surfaceY + 4).toFixed(1)}`;
+          streamEl.setAttribute("d", streamD);
+          streamHiEl.setAttribute("d", streamD);
+          streamEl.setAttribute("opacity", "0.92");
+          streamHiEl.setAttribute("opacity", "0.42");
+        } else {
+          streamEl.setAttribute("opacity", "0");
+          streamHiEl.setAttribute("opacity", "0");
+        }
+
+        // Ona sinusoidal suau de la superfície del vi
+        wavePhase += dt * (isFlowing ? 6.8 : 2.6);
+        const targetAmp = isFlowing ? 3.2 : (level > 0.01 ? 0.45 : 0);
+        waveAmp += (targetAmp - waveAmp) * Math.min(1, dt * 4.5);
+        renderWineWave(surfaceY, waveAmp, wavePhase);
+
+        rafId = requestAnimationFrame(renderFrame);
+      }
+
+      function reset() {
+        pouring = false;
+        completed = false;
+        level = 0;
+        bottleDeg = BOTTLE_REST_DEG;
+        waveAmp = 0;
+        lastTs = 0;
+        if (rafId) cancelAnimationFrame(rafId);
+
+        bottleEl.setAttribute("transform", `translate(${PIVOT.x}, ${PIVOT.y}) rotate(${BOTTLE_REST_DEG})`);
+        streamEl.setAttribute("opacity", "0");
+        streamHiEl.setAttribute("opacity", "0");
+        renderWineWave(BOWL_BOTTOM, 0, 0);
+        targetMark.style.opacity = "1";
+        glassSheen.classList.remove("flash");
+
+        holdBtn.classList.remove("hidden", "pressing", "pressing-wine");
+        instruction.textContent = "Mantén premut per servir el vi fins a la marca de degustació";
+        instruction.classList.remove("swapping");
+        whisper.classList.remove("visible");
+        caption.classList.remove("visible");
+        nextBtn.classList.remove("visible");
+      }
+
+      function enter() {
+        reset();
+        rafId = requestAnimationFrame(renderFrame);
+      }
+
+      function completeWine(generous = false) {
+        if (completed) return;
+        completed = true;
+        pouring = false;
+        holdBtn.classList.remove("pressing", "pressing-wine");
+        holdBtn.classList.add("hidden");
+        sound.stopWinePour();
+
+        // Clinc delicat de cristall + reflex de llum a la copa
+        setTimeout(() => {
+          if (currentState !== "ACT_WINE") return;
+          sound.playCrystalClink();
+          glassSheen.classList.add("flash");
+          targetMark.style.opacity = "0.28";
+          const c = svgToClient(svg, 184, 210);
+          fx.spawnGoldDustBurst(c.x, c.y, 14);
+        }, 280);
+
+        showWhisper(
+          whisper,
+          generous ? "Copa generosa per assaborir-lo sense presses" : "Mesura justa de sommelier",
+          true
+        );
+        swapInstruction(instruction, "Un brindis discret abans d'entrar a sala");
+
+        setTimeout(() => {
+          if (currentState !== "ACT_WINE") return;
+          caption.classList.add("visible");
+          setTimeout(() => {
+            if (currentState === "ACT_WINE") nextBtn.classList.add("visible");
+          }, 1150);
+        }, 560);
+      }
+
+      function startPour(e) {
+        if (currentState !== "ACT_WINE" || completed) return;
+        e.preventDefault();
+        sound.init();
+        pouring = true;
+        holdBtn.classList.add("pressing", "pressing-wine");
+        sound.startWinePour(level / MAX_SAFE_LEVEL);
+      }
+
+      function stopPour() {
+        if (!pouring || completed) return;
+        pouring = false;
+        holdBtn.classList.remove("pressing", "pressing-wine");
+        sound.stopWinePour();
+
+        // Ideal al voltant de 0.36; indulgent des de 0.24 fins a 0.56
+        if (level >= 0.24) {
+          completeWine(level > 0.46);
+        } else if (level > 0.02) {
+          showWhisper(whisper, "Serveix una mica més fins a la marca");
+        }
+      }
+
+      holdBtn.addEventListener("pointerdown", startPour);
+      zone.addEventListener("pointerdown", startPour);
+      window.addEventListener("pointerup", stopPour);
+      window.addEventListener("pointercancel", stopPour);
+
+      nextBtn.addEventListener("click", () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        sound.playBambooTap();
+        transitionTo("REVEAL");
+      });
+
+      return { enter, reset };
+    })();
+
+    /* =========================================================================
+       ESTAT 5: ACTE V — REVELACIÓ (CORTINA NOREN + TARGETA REGAL)
+       ========================================================================= */
+    const revealAct = (() => {
+      const sceneEl = document.getElementById("scene-reveal");
+      const norenLayer = document.getElementById("noren-layer");
+      const norenLeft = document.getElementById("noren-left");
+      const norenRight = document.getElementById("noren-right");
+      const voucherStage = document.getElementById("voucher-stage");
+
+      const btnPrint = document.getElementById("btn-print");
+      const btnReplay = document.getElementById("btn-replay");
+
+      let isOpened = false;
+      let dragStartX = null;
+      let dragOffsetPx = 0;
+
+      // Omplir la targeta des de CONFIG (només en arribar a la Revelació)
+      function populateVoucher() {
+        const kickerParts = ["Val Regal"];
+        if (CONFIG.dateLabel && CONFIG.dateLabel.trim()) kickerParts.push(CONFIG.dateLabel.trim());
+        document.getElementById("v-kicker").textContent = kickerParts.join(" · ");
+
+        document.getElementById("v-venue").textContent = (CONFIG.venueName || "").toUpperCase();
+        document.getElementById("v-subtitle").textContent = CONFIG.venueSubtitle || "";
+        document.getElementById("v-experience").textContent = CONFIG.experienceTitle || "";
+        document.getElementById("v-recipient").textContent = CONFIG.recipientName || "";
+        document.getElementById("v-dedication").textContent = CONFIG.dedication ? `«${CONFIG.dedication}»` : "";
+
+        const senderEl = document.getElementById("v-sender");
+        if (CONFIG.senderName && CONFIG.senderName.trim()) {
+          senderEl.textContent = `— ${CONFIG.senderName.trim()}`;
+          senderEl.style.display = "block";
+        } else {
+          senderEl.style.display = "none";
+        }
+
+        const codeWrap = document.getElementById("v-code-wrap");
+        const codeEl = document.getElementById("v-code");
+        if (CONFIG.voucherCode && CONFIG.voucherCode.trim()) {
+          codeEl.textContent = CONFIG.voucherCode.trim();
+          codeWrap.classList.add("visible");
+        } else {
+          codeWrap.classList.remove("visible");
+        }
+
+        document.getElementById("v-address").textContent = CONFIG.venueAddress || "";
+        const urlEl = document.getElementById("v-url");
+        const cleanUrl = (CONFIG.venueUrl || "").trim();
+        if (cleanUrl) {
+          urlEl.href = cleanUrl;
+          urlEl.textContent = cleanUrl.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+          urlEl.style.display = "inline-block";
+        } else {
+          urlEl.style.display = "none";
+        }
+      }
+
+      function reset() {
+        isOpened = false;
+        revealObj.isOpened = false;
+        dragStartX = null;
+        dragOffsetPx = 0;
+
+        sceneEl.classList.remove("card-open");
+        document.body.classList.remove("allow-scroll");
+        norenLayer.classList.remove("opening", "opened");
+        norenLeft.classList.remove("dragging");
+        norenRight.classList.remove("dragging");
+        norenLeft.style.transform = "";
+        norenRight.style.transform = "";
+        voucherStage.classList.remove("revealed");
+        document.title = "Un Ritual de Sabors";
+      }
+
+      function enter() {
+        reset();
+      }
+
+      function openNoren() {
+        if (isOpened) return;
+        isOpened = true;
+        revealObj.isOpened = true;
+
+        populateVoucher();
+        sound.init();
+        sound.playRinBell();
+
+        norenLeft.classList.remove("dragging");
+        norenRight.classList.remove("dragging");
+        norenLeft.style.transform = "";
+        norenRight.style.transform = "";
+        norenLayer.classList.add("opening");
+
+        fx.spawnGoldDustBurst(window.innerWidth / 2, window.innerHeight * 0.48, 42);
+        fx.ambientDust = true;
+
+        voucherStage.classList.add("revealed");
+        sceneEl.classList.add("card-open");
+        document.body.classList.add("allow-scroll");
+        document.title = `${CONFIG.venueName} · ${CONFIG.experienceTitle}`;
+
+        setTimeout(() => {
+          if (isOpened) norenLayer.classList.add("opened");
+        }, 1250);
+      }
+
+      // Permetre tocar O lliscar horitzontalment per obrir les cortines Noren
+      norenLayer.addEventListener("pointerdown", (e) => {
+        if (isOpened) return;
+        sound.init();
+        dragStartX = e.clientX;
+        dragOffsetPx = 0;
+        norenLeft.classList.add("dragging");
+        norenRight.classList.add("dragging");
+        try { norenLayer.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      norenLayer.addEventListener("pointermove", (e) => {
+        if (isOpened || dragStartX === null) return;
+        const delta = Math.abs(e.clientX - dragStartX);
+        dragOffsetPx = delta;
+        const shift = Math.min(110, delta * 0.65);
+        norenLeft.style.transform = `translateX(${-shift}px)`;
+        norenRight.style.transform = `translateX(${shift}px)`;
+        if (delta > 56) {
+          dragStartX = null;
+          openNoren();
+        }
+      });
+
+      function endNorenPointer() {
+        if (isOpened || dragStartX === null) return;
+        const moved = dragOffsetPx;
+        dragStartX = null;
+        if (moved < 18 || moved >= 32) {
+          // Toc net o lliscament suficient -> obrir cortines
+          openNoren();
+        } else {
+          norenLeft.classList.remove("dragging");
+          norenRight.classList.remove("dragging");
+          norenLeft.style.transform = "";
+          norenRight.style.transform = "";
+        }
+      }
+
+      norenLayer.addEventListener("pointerup", endNorenPointer);
+      norenLayer.addEventListener("pointercancel", endNorenPointer);
+
+      norenLayer.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && !isOpened) {
+          e.preventDefault();
+          openNoren();
+        }
+      });
+
+      btnPrint.addEventListener("click", () => {
+        window.print();
+      });
+
+      btnReplay.addEventListener("click", () => {
+        sound.playBambooTap();
+        fx.clear();
+        cutAct.reset();
+        nigiriAct.reset();
+        robataAct.reset();
+        wineAct.reset();
+        reset();
+        transitionTo("INTRO");
+      });
+
+      const revealObj = { enter, reset, isOpened: false };
+      return revealObj;
+    })();
+
+    // Activar pols daurada molt subtil ja al pròleg
+    setAmbientTheme("INTRO");
+    fx.ambientDust = true;
+  </script>
+</body>
+</html>
